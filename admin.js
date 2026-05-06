@@ -1053,29 +1053,29 @@ function renderJobsTable(jobs) {
       <td><span class="badge ${typeBadge[j.type] || "badge-gray"}">${j.type || "—"}</span></td>
       <td style="font-size:13px">${j.salary || "—"}</td>
       <td><span class="status-dot ${statusClass[j.status] || "status-closed"}">${j.status || "—"}</span></td>
-      <td><div class="action-btns">
-        <button class="tbl-btn" data-action="view-apps" data-id="${j.id}" data-title="${(j.title || "").replace(/"/g, "")}" title="View Applications">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        </button>
-        <button class="tbl-btn" data-action="edit-job" data-id="${j.id}" data-title="${(j.title || "").replace(/"/g, "")}" data-company="${(j.company || "").replace(/"/g, "")}" data-location="${(j.location || "").replace(/"/g, "")}" data-type="${j.type || "Full-time"}" data-salary="${(j.salary || "").replace(/"/g, "")}" data-status="${j.status || "Active"}" data-desc="${(j.description || "").replace(/"/g, "")}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-        </button>
-        <button class="tbl-btn danger" data-action="del-job" data-id="${j.id}" data-name="${(j.title || "").replace(/"/g, "")}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-        </button>
-      </div></td>
+<td><div class="action-btns">
+  <button class="tbl-btn" data-action="view-apps" data-id="${j.id}" data-title="${(j.title || "").replace(/"/g, "")}" title="View Applications">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+  </button>
+  <button class="tbl-btn" data-action="edit-job" data-id="${j.id}" data-title="${(j.title || "").replace(/"/g, "")}" data-company="${(j.company || "").replace(/"/g, "")}" data-location="${(j.location || "").replace(/"/g, "")}" data-type="${j.type || "Full-time"}" data-salary="${(j.salary || "").replace(/"/g, "")}" data-status="${j.status || "Active"}" data-desc="${(j.description || "").replace(/"/g, "")}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+  </button>
+  <button class="tbl-btn danger" data-action="del-job" data-id="${j.id}" data-name="${(j.title || "").replace(/"/g, "")}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+  </button>
+</div></td>
     </tr>`).join("")}
   </table></div>`;
 
-  wrap.querySelectorAll("[data-action='view-apps']").forEach(btn => {
-    btn.addEventListener("click", () => loadApplications(btn.dataset.id, btn.dataset.title));
-  });
-  wrap.querySelectorAll("[data-action='edit-job']").forEach(btn => {
-    btn.addEventListener("click", () => editJob(btn.dataset));
-  });
-  wrap.querySelectorAll("[data-action='del-job']").forEach(btn => {
-    btn.addEventListener("click", () => showConfirm(`Delete job "${btn.dataset.name}"?`, btn.dataset.id, "offer"));
-  });
+wrap.querySelectorAll("[data-action='view-apps']").forEach(btn => {
+  btn.addEventListener("click", () => loadApplications(btn.dataset.id, btn.dataset.title));
+});
+wrap.querySelectorAll("[data-action='edit-job']").forEach(btn => {
+  btn.addEventListener("click", () => editJob(btn.dataset));
+});
+wrap.querySelectorAll("[data-action='del-job']").forEach(btn => {
+  btn.addEventListener("click", () => showConfirm(`Delete job "${btn.dataset.name}"?`, btn.dataset.id, "offer"));
+});
 }
 
 function filterJobs() {
@@ -1116,20 +1116,33 @@ $("job-save-btn").addEventListener("click", async () => {
   const title = ($("j-title").value || "").trim();
   const company = ($("j-company").value || "").trim();
   if (!title || !company) { showToast(t('fillAllRequiredFields'), "error"); return; }
+
+  // ✅ خريطة لتوحيد القيم بين لوحة التحكم وفلاتر
+  const statusValue = $("j-status").value; // 'Approved' أو 'Pending' أو 'Rejected'
+  const statusMap = {
+    'Approved': { status: 'approved', isActive: true },
+    'Pending': { status: 'pending', isActive: false },
+    'Rejected': { status: 'rejected', isActive: false }
+  };
+  const statusData = statusMap[statusValue] || { status: 'pending', isActive: false };
+
   const data = {
     title, company,
     location: ($("j-location").value || "").trim(),
     type: $("j-type").value,
-    jobType: $("j-type").value, // Flutter compatibility
+    jobType: $("j-type").value,
     salary: ($("j-salary").value || "").trim(),
-    status: $("j-status").value,
-    isActive: $("j-status").value === "Active",
+    status: statusData.status,      // ✅ 'approved' أو 'rejected' أو 'pending'
+    isActive: statusData.isActive,  // ✅ true أو false
     description: ($("j-desc").value || "").trim(),
   };
+
   const btn = $("job-save-btn"); btn.disabled = true; btn.textContent = t('saving');
   try {
-    if (editingJobId) { await updateDoc(doc(db, "offers", editingJobId), data); showToast(t('jobUpdated')); }
-    else {
+    if (editingJobId) {
+      await updateDoc(doc(db, "offers", editingJobId), data);
+      showToast(t('jobUpdated'));
+    } else {
       await addDoc(collection(db, "offers"), { ...data, createdAt: serverTimestamp() });
       showToast(t('jobPosted'));
     }
@@ -1854,3 +1867,82 @@ onAuthStateChanged(auth, user => {
     currentUser = user;
   }
 });
+
+/**
+ * ✅ دالة لتحديث حالة الوظيفة (Offer) في Firestore
+ * تستخدم فقط في لوحة تحكم الأدمن عند الموافقة/رفض وظيفة جديدة
+ */
+async function updateOfferStatus(offerId, newStatus) {
+  // ✅ خريطة: واجهة الأدمن ← قيم فلاتر
+  const statusMap = {
+    'Approved': { status: 'approved', isActive: true },   // ✅ تظهر للطلاب
+    'Pending': { status: 'pending', isActive: false },    // ⏳ قيد المراجعة
+    'Rejected': { status: 'rejected', isActive: false },  // ❌ لا تظهر
+  };
+
+  const statusData = statusMap[newStatus] || { status: 'pending', isActive: false };
+
+  try {
+    // ✅ 1. التحقق من أن المستخدم أدمن
+    if (!auth.currentUser) throw new Error("Not authenticated");
+    
+    const userDoc = await getDoc(doc(db, "users", auth.currentUser.uid));
+    const userRole = userDoc.exists() ? userDoc.data().role : null;
+    
+    if (userRole?.toLowerCase() !== "admin") {
+      throw new Error("Permission denied: Admin only");
+    }
+
+    // ✅ 2. تحديث الوظيفة في Firestore
+    await updateDoc(doc(db, "offers", offerId), {
+      status: statusData.status,      // 'approved' أو 'rejected'
+      isActive: statusData.isActive,  // true أو false
+      statusUpdatedAt: serverTimestamp(),
+    });
+
+    // ✅ 3. إشعار مسؤول التوظيف
+    const offerDoc = await getDoc(doc(db, "offers", offerId));
+    if (offerDoc.exists()) {
+      const offerData = offerDoc.data();
+      const recruiterId = offerData.recruiterId;
+      
+      if (recruiterId) {
+        const messages = {
+          Approved: {
+            title: "تمت الموافقة على وظيفتك ✅",
+            body: `وظيفتك "${offerData.title}" نشطة الآن ويمكن للطلاب التقديم عليها`,
+            type: "offerApproved"
+          },
+          Rejected: {
+            title: "لم تتم الموافقة على وظيفتك ❌",
+            body: `وظيفتك "${offerData.title}" لم تتم الموافقة عليها. يرجى مراجعة المتطلبات`,
+            type: "offerRejected"
+          },
+          Pending: {
+            title: "وظيفتك قيد المراجعة ⏳",
+            body: `وظيفتك "${offerData.title}" لا تزال قيد المراجعة`,
+            type: "offerPending"
+          }
+        };
+        
+        const msg = messages[newStatus] || messages.Pending;
+        await pushNotification({
+          uid: recruiterId,
+          title: msg.title,
+          body: msg.body,
+          type: msg.type,
+          payload: { offerId, status: statusData.status }
+        });
+      }
+    }
+
+    showToast(`Offer status updated to "${newStatus}" ✓`, "success");
+    
+    // ✅ 4. إعادة تحميل القائمة
+    if (currentPage === 'jobs') loadJobs();
+    
+  } catch (err) {
+    console.error("❌ updateOfferStatus error:", err);
+    showToast("Error: " + (err.message || err.code), "error");
+  }
+}
