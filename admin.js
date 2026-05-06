@@ -4,7 +4,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  updatePassword
+  updatePassword,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   getFirestore,
@@ -22,7 +22,7 @@ import {
   onSnapshot,
   limit,
   writeBatch,
-  collectionGroup
+  collectionGroup,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -31,7 +31,7 @@ const firebaseConfig = {
   projectId: "formanova-a3d7c",
   storageBucket: "formanova-a3d7c.appspot.com",
   messagingSenderId: "657050782727",
-  appId: "1:657050782727:web:12162875d73f9c3544eea2"
+  appId: "1:657050782727:web:12162875d73f9c3544eea2",
 };
 
 const app = initializeApp(firebaseConfig);
@@ -40,24 +40,24 @@ const db = getFirestore(app);
 
 // ── Translation System ────────────────────────────────────────
 let translations = {};
-let currentLanguage = localStorage.getItem('language') || 'en';
+let currentLanguage = localStorage.getItem("language") || "en";
 
 async function loadTranslations(lang) {
   try {
     const response = await fetch(`${lang}.json`);
     translations = await response.json();
     currentLanguage = lang;
-    localStorage.setItem('language', lang);
+    localStorage.setItem("language", lang);
     document.documentElement.lang = lang;
-    if (lang === 'ar') {
-      document.documentElement.dir = 'rtl';
-      document.body.classList.add('rtl');
+    if (lang === "ar") {
+      document.documentElement.dir = "rtl";
+      document.body.classList.add("rtl");
     } else {
-      document.documentElement.dir = 'ltr';
-      document.body.classList.remove('rtl');
+      document.documentElement.dir = "ltr";
+      document.body.classList.remove("rtl");
     }
   } catch (error) {
-    console.error('Failed to load translations:', error);
+    console.error("Failed to load translations:", error);
   }
 }
 
@@ -67,8 +67,8 @@ function t(key) {
 
 function refreshStaticUI() {
   // Apply translations to all elements with data-i18n attribute
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
     const translated = t(key);
     if (translated && translated !== key) {
       el.textContent = translated;
@@ -77,32 +77,39 @@ function refreshStaticUI() {
 
   // Update header title for current page
   const titles = {
-    dashboard: t('dashboard'), users: t('userManagement'), courses: t('courses'),
-    certificates: t('certificates'), jobs: t('jobOffers'), applications: t('nav_applications'),
-    payments: t('payments'), statistics: t('statistics'), settings: t('settings')
+    dashboard: t("dashboard"),
+    users: t("userManagement"),
+    courses: t("courses"),
+    certificates: t("certificates"),
+    jobs: t("jobOffers"),
+    applications: t("nav_applications"),
+    payments: t("payments"),
+    statistics: t("statistics"),
+    settings: t("settings"),
   };
-  if (currentPage) $('header-title').textContent = titles[currentPage] || currentPage;
+  if (currentPage)
+    $("header-title").textContent = titles[currentPage] || currentPage;
 }
 
 function changeLanguage(lang) {
   loadTranslations(lang).then(() => {
     buildSidebar();
     refreshStaticUI();
-    navigate(currentPage || 'dashboard');
-    showToast(t('language') + ': ' + lang.toUpperCase(), 'success');
+    navigate(currentPage || "dashboard");
+    showToast(t("language") + ": " + lang.toUpperCase(), "success");
   });
 }
 
 // ── Dark Mode System ──────────────────────────────────────────
 function toggleDarkMode(enabled) {
-  localStorage.setItem('darkMode', enabled);
-  document.body.classList.toggle('dark-mode', enabled);
-  showToast(`Switched to ${enabled ? 'dark' : 'light'} mode`, 'success');
+  localStorage.setItem("darkMode", enabled);
+  document.body.classList.toggle("dark-mode", enabled);
+  showToast(`Switched to ${enabled ? "dark" : "light"} mode`, "success");
 }
 
 function initTheme() {
-  const darkMode = localStorage.getItem('darkMode') === 'true';
-  document.body.classList.toggle('dark-mode', darkMode);
+  const darkMode = localStorage.getItem("darkMode") === "true";
+  document.body.classList.toggle("dark-mode", darkMode);
 }
 
 // ── State ─────────────────────────────────────────────────────
@@ -122,7 +129,7 @@ let _applicationsCache = [];
 let _notifsUnsubscribe = null; // real-time listener cleanup
 
 // ── Helpers ───────────────────────────────────────────────────
-const $ = id => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 function showToast(msg, type = "success") {
   const toast = $("toast");
@@ -134,14 +141,23 @@ function showToast(msg, type = "success") {
 }
 
 function roleBadge(role) {
-  const map = { Admin: "badge-purple", Instructor: "badge-blue", Learner: "badge-green", Recruiter: "badge-orange" };
+  const map = {
+    Admin: "badge-purple",
+    Instructor: "badge-blue",
+    Learner: "badge-green",
+    Recruiter: "badge-orange",
+  };
   return `<span class="badge ${map[role] || "badge-gray"}">${role || "—"}</span>`;
 }
 
 function fmtDate(ts) {
   if (!ts) return "—";
   const d = ts.toDate ? ts.toDate() : new Date(ts);
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 function fmtTimeAgo(ts) {
@@ -157,7 +173,12 @@ function fmtTimeAgo(ts) {
 }
 
 function genCertId() {
-  return "CERT-" + Math.random().toString(36).slice(2, 8).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+  return (
+    "CERT-" +
+    Math.random().toString(36).slice(2, 8).toUpperCase() +
+    "-" +
+    Date.now().toString(36).toUpperCase()
+  );
 }
 
 function escapeAttr(value = "") {
@@ -176,15 +197,22 @@ $("pw-toggle").addEventListener("click", () => {
   $("eye-show").style.display = isHidden ? "none" : "";
   $("eye-hide").style.display = isHidden ? "" : "none";
 });
-$("login-password").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
-$("login-email").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+$("login-password").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") doLogin();
+});
+$("login-email").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") doLogin();
+});
 
 // ── LOGIN ─────────────────────────────────────────────────────
 async function doLogin() {
   const email = $("login-email").value.trim();
   const password = $("login-password").value.trim();
   const btn = $("login-btn");
-  if (!email || !password) { showToast(t('fillAllRequiredFields'), "error"); return; }
+  if (!email || !password) {
+    showToast(t("fillAllRequiredFields"), "error");
+    return;
+  }
   btn.disabled = true;
   btn.innerHTML = '<div class="spinner"></div> Signing in...';
   try {
@@ -196,20 +224,23 @@ async function doLogin() {
       if (userDoc.exists()) {
         const role = (userDoc.data().role || "").toLowerCase();
         if (role && role !== "admin") {
-          showToast(`Access denied — role "${userDoc.data().role}" is not Admin`, "error");
+          showToast(
+            `Access denied — role "${userDoc.data().role}" is not Admin`,
+            "error",
+          );
           await signOut(auth);
           btn.disabled = false;
           btn.innerHTML = "Sign In";
           return;
         }
       }
-    } catch (_) { }
+    } catch (_) {}
 
     $("login-screen").classList.remove("active");
     $("app-screen").classList.add("active");
     $("header-email").textContent = currentUser.email;
     $("header-avatar").textContent = currentUser.email.charAt(0).toUpperCase();
-    showToast(t('welcomeBackAdmin'));
+    showToast(t("welcomeBackAdmin"));
 
     loadTranslations(currentLanguage).then(() => {
       buildSidebar();
@@ -236,7 +267,10 @@ $("login-btn").addEventListener("click", doLogin);
 
 // ── LOGOUT ────────────────────────────────────────────────────
 $("logout-btn").addEventListener("click", async () => {
-  if (_notifsUnsubscribe) { _notifsUnsubscribe(); _notifsUnsubscribe = null; }
+  if (_notifsUnsubscribe) {
+    _notifsUnsubscribe();
+    _notifsUnsubscribe = null;
+  }
   await signOut(auth);
   location.reload();
 });
@@ -259,12 +293,16 @@ function startRealtimeNotifications() {
   const notifsRef = collection(db, "users", currentUser.uid, "notifications");
   const q = query(notifsRef, orderBy("createdAt", "desc"), limit(30));
 
-  _notifsUnsubscribe = onSnapshot(q, (snap) => {
-    _adminNotifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderNotifs();
-  }, (err) => {
-    console.error("Notification listener error:", err);
-  });
+  _notifsUnsubscribe = onSnapshot(
+    q,
+    (snap) => {
+      _adminNotifs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderNotifs();
+    },
+    (err) => {
+      console.error("Notification listener error:", err);
+    },
+  );
 }
 
 /**
@@ -298,29 +336,32 @@ function renderNotifs() {
 
     // Filter by admin prefs — map firebase type → pref key
     const typeMap = {
-      newApplicant: 'jobApplication',
-      applicationAccepted: 'jobApplication',
-      applicationRejected: 'jobApplication',
-      applicationReviewing: 'jobApplication',
-      applicationInterview: 'jobApplication',
-      newUser: 'newUser',
-      payment: 'payment',
-      courseEnrolled: 'courseSubmission',
-      certificateEarned: 'certificate',
-      system: 'newUser',
+      newApplicant: "jobApplication",
+      applicationAccepted: "jobApplication",
+      applicationRejected: "jobApplication",
+      applicationReviewing: "jobApplication",
+      applicationInterview: "jobApplication",
+      newUser: "newUser",
+      payment: "payment",
+      courseEnrolled: "courseSubmission",
+      certificateEarned: "certificate",
+      system: "newUser",
     };
 
-    const visibleNotifs = _adminNotifs.filter(n => {
-      const prefKey = typeMap[n.type] || 'newUser';
+    const visibleNotifs = _adminNotifs.filter((n) => {
+      const prefKey = typeMap[n.type] || "newUser";
       return prefs[prefKey] !== false;
     });
 
-    const unread = visibleNotifs.filter(n => n.isUnread).length;
+    const unread = visibleNotifs.filter((n) => n.isUnread).length;
     const cnt = $("notif-count");
     cnt.textContent = unread;
     cnt.style.display = unread ? "flex" : "none";
 
-    $("notif-list").innerHTML = visibleNotifs.length ? visibleNotifs.map(n => `
+    $("notif-list").innerHTML = visibleNotifs.length
+      ? visibleNotifs
+          .map(
+            (n) => `
       <div class="notif-item" data-notif-id="${n.id}" data-unread="${n.isUnread}">
         <div class="notif-row">
           ${n.isUnread ? `<div class="notif-dot"></div>` : `<div style="width:7px;flex-shrink:0"></div>`}
@@ -333,30 +374,41 @@ function renderNotifs() {
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
-      </div>`).join("") :
-      `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">${t('noNotifications')}</div>`;
+      </div>`,
+          )
+          .join("")
+      : `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">${t("noNotifications")}</div>`;
 
     // Mark read on click
-    $("notif-list").querySelectorAll(".notif-item").forEach(el => {
-      el.addEventListener("click", async e => {
-        if (e.target.closest('.notif-delete-btn')) return;
-        const nid = el.dataset.notifId;
-        if (el.dataset.unread === 'true') {
-          await updateDoc(doc(db, "users", currentUser.uid, "notifications", nid), { isUnread: false });
-        }
+    $("notif-list")
+      .querySelectorAll(".notif-item")
+      .forEach((el) => {
+        el.addEventListener("click", async (e) => {
+          if (e.target.closest(".notif-delete-btn")) return;
+          const nid = el.dataset.notifId;
+          if (el.dataset.unread === "true") {
+            await updateDoc(
+              doc(db, "users", currentUser.uid, "notifications", nid),
+              { isUnread: false },
+            );
+          }
+        });
       });
-    });
 
     // Delete
-    $("notif-list").querySelectorAll(".notif-delete-btn").forEach(btn => {
-      btn.addEventListener("click", async (e) => {
-        e.stopPropagation();
-        const nid = btn.dataset.notifId;
-        await deleteDoc(doc(db, "users", currentUser.uid, "notifications", nid));
+    $("notif-list")
+      .querySelectorAll(".notif-delete-btn")
+      .forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const nid = btn.dataset.notifId;
+          await deleteDoc(
+            doc(db, "users", currentUser.uid, "notifications", nid),
+          );
+        });
       });
-    });
   } catch (err) {
-    console.error('Error rendering notifications:', err);
+    console.error("Error rendering notifications:", err);
   }
 }
 
@@ -364,34 +416,74 @@ function renderNotifs() {
 $("mark-read-btn")?.addEventListener("click", async () => {
   if (!currentUser) return;
   const batch = writeBatch(db);
-  _adminNotifs.filter(n => n.isUnread).forEach(n => {
-    batch.update(doc(db, "users", currentUser.uid, "notifications", n.id), { isUnread: false });
-  });
+  _adminNotifs
+    .filter((n) => n.isUnread)
+    .forEach((n) => {
+      batch.update(doc(db, "users", currentUser.uid, "notifications", n.id), {
+        isUnread: false,
+      });
+    });
   await batch.commit();
 });
 
 // ── SIDEBAR ───────────────────────────────────────────────────
 const NAV_ITEMS = [
   { section: "nav_overview" },
-  { id: "dashboard", label: "nav_dashboard", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>` },
-  { id: "statistics", label: "nav_statistics", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>` },
+  {
+    id: "dashboard",
+    label: "nav_dashboard",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>`,
+  },
+  {
+    id: "statistics",
+    label: "nav_statistics",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>`,
+  },
   { section: "nav_content" },
-  { id: "users", label: "nav_users", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
-  { id: "courses", label: "nav_courses", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>` },
-  { id: "certificates", label: "nav_certificates", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>` },
+  {
+    id: "users",
+    label: "nav_users",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  },
+  {
+    id: "courses",
+    label: "nav_courses",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+  },
+  {
+    id: "certificates",
+    label: "nav_certificates",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+  },
   { section: "nav_careers" },
-  { id: "jobs", label: "nav_jobs", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>` },
-  { id: "applications", label: "nav_applications", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>` },
+  {
+    id: "jobs",
+    label: "nav_jobs",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+  },
+  {
+    id: "applications",
+    label: "nav_applications",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+  },
   { section: "nav_finance" },
-  { id: "payments", label: "nav_payments", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>` },
+  {
+    id: "payments",
+    label: "nav_payments",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>`,
+  },
   { section: "nav_system" },
-  { id: "settings", label: "nav_settings", icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>` },
+  {
+    id: "settings",
+    label: "nav_settings",
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  },
 ];
 
 function buildSidebar() {
   const nav = $("sidebar-nav");
   nav.innerHTML = "";
-  NAV_ITEMS.forEach(item => {
+  NAV_ITEMS.forEach((item) => {
     if (item.section) {
       const sec = document.createElement("div");
       sec.className = "nav-section";
@@ -403,7 +495,10 @@ function buildSidebar() {
     btn.className = "nav-item";
     btn.dataset.id = item.id;
     btn.innerHTML = item.icon + `<span>${t(item.label) || item.label}</span>`;
-    btn.addEventListener("click", () => { navigate(item.id); closeMobileSidebar(); });
+    btn.addEventListener("click", () => {
+      navigate(item.id);
+      closeMobileSidebar();
+    });
     nav.appendChild(btn);
   });
 }
@@ -411,17 +506,19 @@ function buildSidebar() {
 let currentPage = "";
 function navigate(page) {
   currentPage = page;
-  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.id === page));
+  document
+    .querySelectorAll(".nav-item")
+    .forEach((b) => b.classList.toggle("active", b.dataset.id === page));
   const titles = {
-    dashboard: t('dashboard'),
-    users: t('userManagement'),
-    courses: t('courses'),
-    certificates: t('certificates'),
-    jobs: t('jobOffers'),
-    applications: t('nav_applications'),
-    payments: t('payments'),
-    statistics: t('statistics'),
-    settings: t('settings')
+    dashboard: t("dashboard"),
+    users: t("userManagement"),
+    courses: t("courses"),
+    certificates: t("certificates"),
+    jobs: t("jobOffers"),
+    applications: t("nav_applications"),
+    payments: t("payments"),
+    statistics: t("statistics"),
+    settings: t("settings"),
   };
   $("header-title").textContent = titles[page] || page;
   const pages = {
@@ -433,7 +530,7 @@ function navigate(page) {
     applications: loadApplications,
     payments: loadPayments,
     statistics: renderStatistics,
-    settings: renderSettings
+    settings: renderSettings,
   };
   if (pages[page]) pages[page]();
 }
@@ -445,10 +542,15 @@ function toggleDropdown(id) {
 }
 
 function closeAllDropdowns() {
-  document.querySelectorAll(".dropdown-menu").forEach(d => d.classList.remove("open"));
+  document
+    .querySelectorAll(".dropdown-menu")
+    .forEach((d) => d.classList.remove("open"));
 }
 
-$("go-settings-btn").addEventListener("click", () => { closeAllDropdowns(); navigate("settings"); });
+$("go-settings-btn").addEventListener("click", () => {
+  closeAllDropdowns();
+  navigate("settings");
+});
 $("mobile-toggle-btn").addEventListener("click", () => {
   $("sidebar").classList.toggle("open");
   $("sidebar-overlay").classList.toggle("open");
@@ -461,26 +563,36 @@ $("sidebar-overlay").addEventListener("click", closeMobileSidebar);
 
 $("notif-btn").addEventListener("click", () => toggleDropdown("notif-dd"));
 $("user-menu-btn").addEventListener("click", () => toggleDropdown("user-dd"));
-document.addEventListener("click", e => {
+document.addEventListener("click", (e) => {
   if (!e.target.closest(".dropdown-wrapper")) closeAllDropdowns();
 });
 
 // ── MODALS ────────────────────────────────────────────────────
-function openModal(id) { $(id).classList.add("open"); }
-function closeModal(id) { $(id).classList.remove("open"); }
+function openModal(id) {
+  $(id).classList.add("open");
+}
+function closeModal(id) {
+  $(id).classList.remove("open");
+}
 
 $("close-user-modal").addEventListener("click", () => closeModal("user-modal"));
 $("cancel-user-btn").addEventListener("click", () => closeModal("user-modal"));
-$("close-course-modal").addEventListener("click", () => closeModal("course-modal"));
-$("cancel-course-btn").addEventListener("click", () => closeModal("course-modal"));
+$("close-course-modal").addEventListener("click", () =>
+  closeModal("course-modal"),
+);
+$("cancel-course-btn").addEventListener("click", () =>
+  closeModal("course-modal"),
+);
 $("close-job-modal").addEventListener("click", () => closeModal("job-modal"));
 $("cancel-job-btn").addEventListener("click", () => closeModal("job-modal"));
 $("close-cert-modal").addEventListener("click", () => closeModal("cert-modal"));
 $("cancel-cert-btn").addEventListener("click", () => closeModal("cert-modal"));
 
 // close on overlay click
-["user-modal", "course-modal", "job-modal", "cert-modal"].forEach(id => {
-  $(id).addEventListener("click", e => { if (e.target === $(id)) closeModal(id); });
+["user-modal", "course-modal", "job-modal", "cert-modal"].forEach((id) => {
+  $(id).addEventListener("click", (e) => {
+    if (e.target === $(id)) closeModal(id);
+  });
 });
 
 // ── CONFIRM DIALOG ────────────────────────────────────────────
@@ -495,19 +607,26 @@ function renderFilteredUsers() {
   const search = ($("user-search")?.value || "").toLowerCase();
   const role = $("role-filter")?.value || "";
 
-  renderUsersTable(_usersCache.filter(u =>
-    (!search || (u.name || u.displayName || "").toLowerCase().includes(search) || (u.email || "").toLowerCase().includes(search)) &&
-    (!role || u.role === role)
-  ));
+  renderUsersTable(
+    _usersCache.filter(
+      (u) =>
+        (!search ||
+          (u.name || u.displayName || "").toLowerCase().includes(search) ||
+          (u.email || "").toLowerCase().includes(search)) &&
+        (!role || u.role === role),
+    ),
+  );
 }
 
 function removeUserFromCache(userId) {
-  _usersCache = _usersCache.filter(u => u.id !== userId);
+  _usersCache = _usersCache.filter((u) => u.id !== userId);
   if ($("users-table-wrap")) renderFilteredUsers();
 }
 
 function updateUserInCache(userId, updates) {
-  _usersCache = _usersCache.map(u => u.id === userId ? { ...u, ...updates } : u);
+  _usersCache = _usersCache.map((u) =>
+    u.id === userId ? { ...u, ...updates } : u,
+  );
   if ($("users-table-wrap")) renderFilteredUsers();
 }
 
@@ -515,19 +634,26 @@ function renderFilteredCourses() {
   const s = ($("course-search")?.value || "").toLowerCase();
   const ty = $("course-type-filter")?.value || "";
 
-  renderCoursesTable(_coursesCache.filter(c =>
-    (!s || (c.name || "").toLowerCase().includes(s) || (c.instructor || "").toLowerCase().includes(s)) &&
-    (!ty || c.type === ty)
-  ));
+  renderCoursesTable(
+    _coursesCache.filter(
+      (c) =>
+        (!s ||
+          (c.name || "").toLowerCase().includes(s) ||
+          (c.instructor || "").toLowerCase().includes(s)) &&
+        (!ty || c.type === ty),
+    ),
+  );
 }
 
 function removeCourseFromCache(courseId) {
-  _coursesCache = _coursesCache.filter(c => c.id !== courseId);
+  _coursesCache = _coursesCache.filter((c) => c.id !== courseId);
   if ($("courses-table-wrap")) renderFilteredCourses();
 }
 
 function updateCourseInCache(courseId, updates) {
-  _coursesCache = _coursesCache.map(c => c.id === courseId ? { ...c, ...updates } : c);
+  _coursesCache = _coursesCache.map((c) =>
+    c.id === courseId ? { ...c, ...updates } : c,
+  );
   if ($("courses-table-wrap")) renderFilteredCourses();
 }
 
@@ -555,7 +681,7 @@ $("confirm-delete-btn").addEventListener("click", async () => {
     job: "offers",
     offer: "offers",
     cert: "certificates",
-    payment: "payments"
+    payment: "payments",
   };
   const reloads = {
     user: loadUsers,
@@ -563,7 +689,7 @@ $("confirm-delete-btn").addEventListener("click", async () => {
     job: loadJobs,
     offer: loadJobs,
     cert: loadCertificates,
-    payment: loadPayments
+    payment: loadPayments,
   };
 
   const coll = collMap[pendingDeleteType];
@@ -574,8 +700,11 @@ $("confirm-delete-btn").addEventListener("click", async () => {
     return;
   }
 
-  if (pendingDeleteType === "user" && pendingDeleteId === auth.currentUser?.uid) {
-    showToast(t('cannotDeleteOwnAccount'), "error");
+  if (
+    pendingDeleteType === "user" &&
+    pendingDeleteId === auth.currentUser?.uid
+  ) {
+    showToast(t("cannotDeleteOwnAccount"), "error");
     $("confirm-overlay").classList.remove("open");
     pendingDeleteId = pendingDeleteType = null;
     return;
@@ -583,7 +712,7 @@ $("confirm-delete-btn").addEventListener("click", async () => {
 
   const btn = $("confirm-delete-btn");
   btn.disabled = true;
-  btn.textContent = t('deleting');
+  btn.textContent = t("deleting");
 
   try {
     const ref = doc(db, coll, pendingDeleteId);
@@ -594,14 +723,19 @@ $("confirm-delete-btn").addEventListener("click", async () => {
     if (pendingDeleteType === "course") {
       removeCourseFromCache(pendingDeleteId);
     }
-    showToast(t('deletedSuccessfully'), "success");
-    if (reloads[pendingDeleteType] && pendingDeleteType !== "user" && pendingDeleteType !== "course") await reloads[pendingDeleteType]();
+    showToast(t("deletedSuccessfully"), "success");
+    if (
+      reloads[pendingDeleteType] &&
+      pendingDeleteType !== "user" &&
+      pendingDeleteType !== "course"
+    )
+      await reloads[pendingDeleteType]();
   } catch (err) {
     console.error("Delete error:", err.code, err.message);
-    showToast(t('deleteFailed') + ": " + err.message, "error");
+    showToast(t("deleteFailed") + ": " + err.message, "error");
   } finally {
     btn.disabled = false;
-    btn.textContent = t('delete');
+    btn.textContent = t("delete");
     $("confirm-overlay").classList.remove("open");
     pendingDeleteId = pendingDeleteType = null;
   }
@@ -613,14 +747,14 @@ $("confirm-delete-btn").addEventListener("click", async () => {
 async function loadUsers() {
   $("main-content").innerHTML = `
     <div class="page-header">
-      <div class="page-header-left"><h1>${t('userManagement')}</h1><p>${t('managePlatformUsers')}</p></div>
+      <div class="page-header-left"><h1>${t("userManagement")}</h1><p>${t("managePlatformUsers")}</p></div>
     </div>
     <div class="card">
       <div class="toolbar">
-        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="user-search" placeholder="${t('searchByNameOrEmail')}" /></div>
-        <select class="filter-select" id="role-filter"><option value="">${t('allRoles')}</option><option>Admin</option><option>Instructor</option><option>Learner</option><option>Recruiter</option></select>
+        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="user-search" placeholder="${t("searchByNameOrEmail")}" /></div>
+        <select class="filter-select" id="role-filter"><option value="">${t("allRoles")}</option><option>Admin</option><option>Instructor</option><option>Learner</option><option>Recruiter</option></select>
       </div>
-      <div id="users-table-wrap"><div class="empty-state"><p>${t('loading')}</p></div></div>
+      <div id="users-table-wrap"><div class="empty-state"><p>${t("loading")}</p></div></div>
     </div>`;
 
   $("user-search").addEventListener("input", filterUsers);
@@ -629,27 +763,30 @@ async function loadUsers() {
   try {
     const snap = await getDocs(collection(db, "users"));
     _usersCache = [];
-    snap.forEach(d => _usersCache.push({ id: d.id, ...d.data() }));
+    snap.forEach((d) => _usersCache.push({ id: d.id, ...d.data() }));
     renderUsersTable(_usersCache);
   } catch (err) {
-    $("users-table-wrap").innerHTML = `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
+    $("users-table-wrap").innerHTML =
+      `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
   }
 }
 
 function renderUsersTable(users) {
   const wrap = $("users-table-wrap");
   if (!users?.length) {
-    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><h4>${t('noUsersFound')}</h4></div>`;
+    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><h4>${t("noUsersFound")}</h4></div>`;
     return;
   }
 
   wrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>${t('user')}</th><th>${t('email')}</th><th>${t('role')}</th><th>Status</th><th>${t('actions')}</th></tr>
-    ${users.map(u => `<tr>
+    <tr><th>${t("user")}</th><th>${t("email")}</th><th>${t("role")}</th><th>Status</th><th>${t("actions")}</th></tr>
+    ${users
+      .map(
+        (u) => `<tr>
       <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="width:32px;height:32px;font-size:12px;">${(u.name || u.displayName || u.email || "?").charAt(0).toUpperCase()}</div><strong>${u.name || u.displayName || "—"}</strong></div></td>
       <td style="color:var(--muted)">${u.email || ""}</td>
       <td>${roleBadge(u.role)}</td>
-      <td><span class="status-dot ${u.isActive !== false ? 'status-active' : 'status-closed'}">${u.isActive !== false ? 'Active' : 'Inactive'}</span></td>
+      <td><span class="status-dot ${u.isActive !== false ? "status-active" : "status-closed"}">${u.isActive !== false ? "Active" : "Inactive"}</span></td>
       <td><div class="action-btns">
         <button class="tbl-btn" data-action="edit-user" data-id="${u.id}" data-name="${escapeAttr(u.name || u.displayName || "")}" data-email="${escapeAttr(u.email || "")}" data-role="${escapeAttr(u.role || "")}" data-phone="${escapeAttr(u.phone || "")}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
@@ -658,14 +795,28 @@ function renderUsersTable(users) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>
       </div></td>
-    </tr>`).join("")}
+    </tr>`,
+      )
+      .join("")}
   </table></div>`;
 
-  wrap.onclick = e => {
+  wrap.onclick = (e) => {
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
-    if (btn.dataset.action === "edit-user") return editUser(btn.dataset.id, btn.dataset.name, btn.dataset.email, btn.dataset.role, btn.dataset.phone);
-    if (btn.dataset.action === "del-user") return showConfirm(`Delete "${btn.dataset.name}"? This cannot be undone.`, btn.dataset.id, "user");
+    if (btn.dataset.action === "edit-user")
+      return editUser(
+        btn.dataset.id,
+        btn.dataset.name,
+        btn.dataset.email,
+        btn.dataset.role,
+        btn.dataset.phone,
+      );
+    if (btn.dataset.action === "del-user")
+      return showConfirm(
+        `Delete "${btn.dataset.name}"? This cannot be undone.`,
+        btn.dataset.id,
+        "user",
+      );
   };
 }
 
@@ -679,8 +830,8 @@ function editUser(id, name, email, role, phone = "") {
   $("u-email").value = email;
   $("u-type").value = role;
   $("u-phone").value = phone;
-  $("user-modal-title").textContent = t('edit');
-  $("user-save-btn").textContent = t('saveChanges');
+  $("user-modal-title").textContent = t("edit");
+  $("user-save-btn").textContent = t("saveChanges");
   openModal("user-modal");
 }
 
@@ -691,24 +842,30 @@ $("user-save-btn").addEventListener("click", async () => {
   const role = $("u-type").value;
   const phone = ($("u-phone")?.value || "").trim();
 
-  if (!name || !email) { showToast(t('fillAllRequiredFields'), "error"); return; }
-  if (!userId) { showToast("Select a user to edit first.", "error"); return; }
+  if (!name || !email) {
+    showToast(t("fillAllRequiredFields"), "error");
+    return;
+  }
+  if (!userId) {
+    showToast("Select a user to edit first.", "error");
+    return;
+  }
 
   const btn = $("user-save-btn");
   btn.disabled = true;
-  btn.textContent = t('saving');
+  btn.textContent = t("saving");
 
   try {
     await updateDoc(doc(db, "users", userId), { name, email, role, phone });
     updateUserInCache(userId, { name, email, role, phone });
-    showToast(t('userUpdated'));
+    showToast(t("userUpdated"));
     closeModal("user-modal");
     editingUserId = null;
   } catch (err) {
     showToast("Error: " + err.message, "error");
   } finally {
     btn.disabled = false;
-    btn.textContent = t('saveChanges');
+    btn.textContent = t("saveChanges");
   }
 });
 
@@ -717,7 +874,12 @@ $("user-save-btn").addEventListener("click", async () => {
 // ═══════════════════════════════════════════════════════════════
 async function renderDashboard() {
   const now = new Date();
-  const greeting = now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening";
+  const greeting =
+    now.getHours() < 12
+      ? "Good morning"
+      : now.getHours() < 18
+        ? "Good afternoon"
+        : "Good evening";
 
   $("main-content").innerHTML = `
     <div class="page-header">
@@ -740,8 +902,8 @@ async function renderDashboard() {
     <div class="grid-2" style="margin-bottom:20px;">
       <div class="card">
         <div class="card-header">
-          <h3>${t('recentUsers')}</h3>
-          <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="navigate('users')">${t('viewAll')}</button>
+          <h3>${t("recentUsers")}</h3>
+          <button class="btn btn-outline" style="padding:6px 12px;font-size:12px;" onclick="navigate('users')">${t("viewAll")}</button>
         </div>
         <div id="dash-recent"><div class="empty-state"><p>Loading...</p></div></div>
       </div>
@@ -754,17 +916,17 @@ async function renderDashboard() {
     <!-- ROW 3 -->
     <div class="grid-2">
       <div class="card">
-        <div class="card-header"><h3>${t('platformOverview')}</h3><span class="meta">${t('allTime')}</span></div>
+        <div class="card-header"><h3>${t("platformOverview")}</h3><span class="meta">${t("allTime")}</span></div>
         <div id="dash-overview"></div>
       </div>
       <div class="card">
-        <div class="card-header"><h3>${t('recentActivity')}</h3><span class="meta">${t('platformEvents')}</span></div>
+        <div class="card-header"><h3>${t("recentActivity")}</h3><span class="meta">${t("platformEvents")}</span></div>
         <div id="dash-activity"></div>
       </div>
     </div>`;
 
   // Activity feed from real notifications
-  const activityItems = _adminNotifs.slice(0, 5).map(n => {
+  const activityItems = _adminNotifs.slice(0, 5).map((n) => {
     const colors = {
       newApplicant: { c: "var(--warning)", bg: "#fef9c3" },
       newUser: { c: "var(--primary)", bg: "var(--primary-light)" },
@@ -784,16 +946,24 @@ async function renderDashboard() {
     </div>`;
   });
 
-  $("dash-activity").innerHTML = activityItems.length ?
-    activityItems.join("") :
-    `<div class="empty-state" style="padding:20px;"><p>No recent activity</p></div>`;
+  $("dash-activity").innerHTML = activityItems.length
+    ? activityItems.join("")
+    : `<div class="empty-state" style="padding:20px;"><p>No recent activity</p></div>`;
 
   try {
     const [usersSnap] = await Promise.all([getDocs(collection(db, "users"))]);
     let coursesSnap, offersSnap, appsSnap;
-    try { coursesSnap = await getDocs(collection(db, "courses")); } catch (_) { }
-    try { offersSnap = await getDocs(collection(db, "offers")); } catch (_) { }
-    try { appsSnap = await getDocs(query(collection(db, "applications"), where("status", "==", "pending"))); } catch (_) { }
+    try {
+      coursesSnap = await getDocs(collection(db, "courses"));
+    } catch (_) {}
+    try {
+      offersSnap = await getDocs(collection(db, "offers"));
+    } catch (_) {}
+    try {
+      appsSnap = await getDocs(
+        query(collection(db, "applications"), where("status", "==", "pending")),
+      );
+    } catch (_) {}
 
     const totalUsers = usersSnap.size;
     const totalCourses = coursesSnap?.size || 0;
@@ -803,11 +973,11 @@ async function renderDashboard() {
     $("dash-stats").innerHTML = `
       <div class="stat-card">
         <div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--primary),#6b63ff)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div>
-        <div class="stat-label">${t('totalUsers')}</div><div class="stat-value">${totalUsers}</div>
+        <div class="stat-label">${t("totalUsers")}</div><div class="stat-value">${totalUsers}</div>
       </div>
       <div class="stat-card">
         <div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--accent),#0ea5e9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div></div>
-        <div class="stat-label">${t('courses')}</div><div class="stat-value">${totalCourses}</div>
+        <div class="stat-label">${t("courses")}</div><div class="stat-value">${totalCourses}</div>
       </div>
       <div class="stat-card">
         <div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--warning),#f97316)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div></div>
@@ -819,24 +989,39 @@ async function renderDashboard() {
       </div>`;
 
     // Recent users
-    const recentUsers = usersSnap.docs.slice(0, 5).map(d => ({ id: d.id, ...d.data() }));
-    $("dash-recent").innerHTML = recentUsers.length ?
-      recentUsers.map(u => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+    const recentUsers = usersSnap.docs
+      .slice(0, 5)
+      .map((d) => ({ id: d.id, ...d.data() }));
+    $("dash-recent").innerHTML = recentUsers.length
+      ? recentUsers
+          .map(
+            (
+              u,
+            ) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
         <div class="avatar" style="width:32px;height:32px;font-size:12px;">${(u.name || u.displayName || u.email || "?").charAt(0).toUpperCase()}</div>
         <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${u.name || u.displayName || "—"}</div><div style="font-size:12px;color:var(--muted);">${u.email || ""}</div></div>
         ${roleBadge(u.role)}
-      </div>`).join("") :
-      `<div class="empty-state"><p>No users yet</p></div>`;
+      </div>`,
+          )
+          .join("")
+      : `<div class="empty-state"><p>No users yet</p></div>`;
 
     // Pending applications preview
-    const pendingList = appsSnap?.docs.slice(0, 4).map(d => ({ id: d.id, ...d.data() })) || [];
-    $("dash-pending-apps").innerHTML = pendingList.length ?
-      pendingList.map(a => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+    const pendingList =
+      appsSnap?.docs.slice(0, 4).map((d) => ({ id: d.id, ...d.data() })) || [];
+    $("dash-pending-apps").innerHTML = pendingList.length
+      ? pendingList
+          .map(
+            (
+              a,
+            ) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
         <div class="avatar" style="width:32px;height:32px;font-size:12px;background:var(--primary-light);color:var(--primary);">${(a.company || "?").charAt(0)}</div>
         <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${a.offerTitle || "—"}</div><div style="font-size:12px;color:var(--muted);">${a.company || ""}</div></div>
         <span class="badge badge-orange">pending</span>
-      </div>`).join("") :
-      `<div class="empty-state" style="padding:20px;"><p>No pending applications 🎉</p></div>`;
+      </div>`,
+          )
+          .join("")
+      : `<div class="empty-state" style="padding:20px;"><p>No pending applications 🎉</p></div>`;
 
     $("dash-overview").innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px;padding:4px 0;">
@@ -857,7 +1042,6 @@ async function renderDashboard() {
           <strong style="color:var(--warning);">${pendingApps}</strong>
         </div>
       </div>`;
-
   } catch (err) {
     console.error("Dashboard error:", err);
   }
@@ -869,14 +1053,14 @@ async function renderDashboard() {
 async function loadCourses() {
   $("main-content").innerHTML = `
     <div class="page-header">
-      <div class="page-header-left"><h1>${t('courses')}</h1><p>${t('manageCoursesAndContent')}</p></div>
+      <div class="page-header-left"><h1>${t("courses")}</h1><p>${t("manageCoursesAndContent")}</p></div>
     </div>
     <div class="card">
       <div class="toolbar">
-        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="course-search" placeholder="${t('searchCourses')}" /></div>
+        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="course-search" placeholder="${t("searchCourses")}" /></div>
         <select class="filter-select" id="course-type-filter"><option value="">All Types</option><option>PDF</option><option>MP4</option><option>PPTX</option><option>DOC</option><option>MP3</option></select>
       </div>
-      <div id="courses-table-wrap"><div class="empty-state"><p>${t('loading')}</p></div></div>
+      <div id="courses-table-wrap"><div class="empty-state"><p>${t("loading")}</p></div></div>
     </div>`;
 
   $("course-search").addEventListener("input", filterCourses);
@@ -885,7 +1069,7 @@ async function loadCourses() {
   try {
     const snap = await getDocs(collection(db, "courses"));
     _coursesCache = [];
-    snap.forEach(d => {
+    snap.forEach((d) => {
       const data = d.data();
       _coursesCache.push({
         id: d.id,
@@ -896,6 +1080,7 @@ async function loadCourses() {
         description: data.description || "",
         category: data.category || "",
         isPublished: data.isPublished !== false,
+        status: data.status || (data.isPublished ? "approved" : "pending"), // ✅ قراءة الحالة
         enrolledCount: data.enrolledCount || 0,
         rating: data.rating || 0,
         createdAt: data.createdAt || null,
@@ -903,41 +1088,71 @@ async function loadCourses() {
     });
     renderCoursesTable(_coursesCache);
   } catch (err) {
-    $("courses-table-wrap").innerHTML = `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
+    $("courses-table-wrap").innerHTML =
+      `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
   }
 }
 
 function renderCoursesTable(courses) {
   const wrap = $("courses-table-wrap");
   if (!courses?.length) {
-    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><h4>${t('noCoursesFound')}</h4></div>`;
+    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><h4>${t("noCoursesFound")}</h4></div>`;
     return;
   }
+
+  // ✅ دالة لتحديد لون الشارة
+  const getStatusBadge = (status, isPublished) => {
+    if (status === "approved" || isPublished)
+      return '<span class="badge badge-green">Approved</span>';
+    if (status === "rejected")
+      return '<span class="badge badge-gray">Rejected</span>';
+    return '<span class="badge badge-orange">Pending</span>';
+  };
+
   wrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>${t('course')}</th><th>${t('instructor')}</th><th>Category</th><th>Type</th><th>Students</th><th>Status</th><th>${t('actions')}</th></tr>
-    ${courses.map(c => `<tr>
+    <tr><th>${t("course")}</th><th>${t("instructor")}</th><th>Category</th><th>Type</th><th>Students</th><th>Status</th><th>${t("actions")}</th></tr>
+    ${courses
+      .map(
+        (c) => `<tr>
       <td><strong>${c.name}</strong></td>
       <td style="color:var(--muted)">${c.instructor}</td>
       <td style="color:var(--muted)">${c.category || "—"}</td>
       <td><span class="badge badge-blue">${c.type}</span></td>
       <td>${c.enrolledCount}</td>
-      <td><span class="status-dot ${c.isPublished ? 'status-active' : 'status-closed'}">${c.isPublished ? 'Published' : 'Draft'}</span></td>
+      <td>${getStatusBadge(c.status, c.isPublished)}</td>
       <td><div class="action-btns">
-        <button class="tbl-btn" data-action="edit-course" data-id="${c.id}" data-name="${escapeAttr(c.name || "")}" data-instructor="${escapeAttr(c.instructor || "")}" data-type="${escapeAttr(c.type || "")}" data-price="${c.price}" data-desc="${escapeAttr(c.description || "")}" data-category="${escapeAttr(c.category || "")}">
+        <button class="tbl-btn" data-action="edit-course" data-id="${c.id}" data-name="${escapeAttr(c.name || "")}" data-instructor="${escapeAttr(c.instructor || "")}" data-type="${escapeAttr(c.type || "")}" data-price="${c.price}" data-desc="${escapeAttr(c.description || "")}" data-category="${escapeAttr(c.category || "")}" data-status="${c.status || (c.isPublished ? "Approved" : "Pending")}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
         </button>
         <button class="tbl-btn danger" data-action="del-course" data-id="${c.id}" data-name="${escapeAttr(c.name || "")}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>
       </div></td>
-    </tr>`).join("")}
+    </tr>`,
+      )
+      .join("")}
   </table></div>`;
 
-  wrap.onclick = e => {
+  wrap.onclick = (e) => {
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
-    if (btn.dataset.action === "edit-course") return editCourse(btn.dataset.id, btn.dataset.name, btn.dataset.instructor, btn.dataset.type, btn.dataset.price, btn.dataset.desc, btn.dataset.category);
-    if (btn.dataset.action === "del-course") return showConfirm(`Delete course "${btn.dataset.name}"?`, btn.dataset.id, "course");
+    if (btn.dataset.action === "edit-course")
+      return editCourse(
+        btn.dataset.id,
+        btn.dataset.name,
+        btn.dataset.instructor,
+        btn.dataset.type,
+        btn.dataset.price,
+        btn.dataset.desc,
+        btn.dataset.category,
+        btn.dataset.status,
+      );
+    if (btn.dataset.action === "del-course")
+      return showConfirm(
+        `Delete course "${btn.dataset.name}"?`,
+        btn.dataset.id,
+        "course",
+      );
   };
 }
 
@@ -945,7 +1160,16 @@ function filterCourses() {
   renderFilteredCourses();
 }
 
-function editCourse(id, name, instructor, type, price, desc, category) {
+function editCourse(
+  id,
+  name,
+  instructor,
+  type,
+  price,
+  desc,
+  category,
+  status = "Pending",
+) {
   editingCourseId = id;
   $("c-name").value = name || "";
   $("c-instructor").value = instructor || "";
@@ -953,8 +1177,9 @@ function editCourse(id, name, instructor, type, price, desc, category) {
   $("c-price").value = price || 0;
   $("c-desc").value = desc || "";
   $("c-category").value = category || "";
-  $("course-modal-title").textContent = t('edit');
-  $("course-save-btn").textContent = t('saveChanges');
+  $("c-status").value = status || "Pending"; // ✅ إضافة الحالة
+  $("course-modal-title").textContent = t("edit");
+  $("course-save-btn").textContent = t("saveChanges");
   openModal("course-modal");
 }
 
@@ -962,16 +1187,40 @@ $("course-save-btn").addEventListener("click", async () => {
   const courseId = editingCourseId;
   const name = ($("c-name").value || "").trim();
   const instructor = ($("c-instructor").value || "").trim();
-  if (!name || !instructor) { showToast(t('fillAllRequiredFields'), "error"); return; }
-  if (!courseId) { showToast("Select a course to edit first.", "error"); return; }
+  if (!name || !instructor) {
+    showToast(t("fillAllRequiredFields"), "error");
+    return;
+  }
+  if (!courseId) {
+    showToast("Select a course to edit first.", "error");
+    return;
+  }
+
+  // ✅ خريطة لتوحيد القيم
+  const statusValue = $("c-status").value;
+  const statusMap = {
+    Approved: { isPublished: true, status: "approved" },
+    Pending: { isPublished: false, status: "pending" },
+    Rejected: { isPublished: false, status: "rejected" },
+  };
+  const statusData = statusMap[statusValue] || {
+    isPublished: false,
+    status: "pending",
+  };
+
   const data = {
-    title: name, instructor,
+    title: name,
+    instructor,
     type: $("c-type").value,
     price: parseFloat($("c-price").value) || 0,
     description: ($("c-desc").value || "").trim(),
     category: ($("c-category")?.value || "").trim(),
+    isPublished: statusData.isPublished,
+    status: statusData.status, // ✅ إضافة الحالة
   };
-  const btn = $("course-save-btn"); btn.disabled = true; btn.textContent = t('saving');
+  const btn = $("course-save-btn");
+  btn.disabled = true;
+  btn.textContent = t("saving");
   try {
     await updateDoc(doc(db, "courses", courseId), data);
     updateCourseInCache(courseId, {
@@ -981,12 +1230,18 @@ $("course-save-btn").addEventListener("click", async () => {
       price: data.price,
       description: data.description,
       category: data.category,
+      isPublished: data.isPublished,
+      status: data.status,
     });
     showToast("Course updated");
     closeModal("course-modal");
     editingCourseId = null;
-  } catch (err) { showToast("Error: " + err.message, "error"); }
-  finally { btn.disabled = false; btn.textContent = t('saveChanges'); }
+  } catch (err) {
+    showToast("Error: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t("saveChanges");
+  }
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -995,16 +1250,16 @@ $("course-save-btn").addEventListener("click", async () => {
 async function loadJobs() {
   $("main-content").innerHTML = `
     <div class="page-header">
-      <div class="page-header-left"><h1>${t('jobOffers')}</h1><p>${t('manageCareerOpportunities')}</p></div>
+      <div class="page-header-left"><h1>${t("jobOffers")}</h1><p>${t("manageCareerOpportunities")}</p></div>
     </div>
     <div class="card">
       <div class="toolbar">
-        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="job-search" placeholder="${t('searchJobs')}" /></div>
+        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="job-search" placeholder="${t("searchJobs")}" /></div>
         <select class="filter-select" id="job-status-filter"><option value="">All Status</option><option>Active</option><option>Pending</option><option>Closed</option></select>
         <select class="filter-select" id="job-type-filter"><option value="">All Types</option><option>Full-time</option><option>Part-time</option><option>Remote</option><option>Internship</option><option>Freelance</option></select>
         <button class="btn btn-purple" id="add-job-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>Add Job</button>
       </div>
-      <div id="jobs-table-wrap"><div class="empty-state"><p>${t('loading')}</p></div></div>
+      <div id="jobs-table-wrap"><div class="empty-state"><p>${t("loading")}</p></div></div>
     </div>`;
 
   $("add-job-btn").addEventListener("click", openAddJob);
@@ -1015,7 +1270,7 @@ async function loadJobs() {
   try {
     const snap = await getDocs(collection(db, "offers"));
     _jobsCache = [];
-    snap.forEach(d => {
+    snap.forEach((d) => {
       const data = d.data();
       _jobsCache.push({
         id: d.id,
@@ -1032,21 +1287,34 @@ async function loadJobs() {
     });
     renderJobsTable(_jobsCache);
   } catch (err) {
-    $("jobs-table-wrap").innerHTML = `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
+    $("jobs-table-wrap").innerHTML =
+      `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
   }
 }
 
 function renderJobsTable(jobs) {
   const wrap = $("jobs-table-wrap");
   if (!jobs?.length) {
-    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><h4>${t('noJobOffersYet')}</h4><p>${t('manageCareerOpportunities')}</p></div>`;
+    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><h4>${t("noJobOffersYet")}</h4><p>${t("manageCareerOpportunities")}</p></div>`;
     return;
   }
-  const statusClass = { Active: "status-active", Pending: "status-pending", Closed: "status-closed" };
-  const typeBadge = { "Full-time": "badge-blue", "Part-time": "badge-purple", "Remote": "badge-green", "Internship": "badge-orange", "Freelance": "badge-teal" };
+  const statusClass = {
+    Active: "status-active",
+    Pending: "status-pending",
+    Closed: "status-closed",
+  };
+  const typeBadge = {
+    "Full-time": "badge-blue",
+    "Part-time": "badge-purple",
+    Remote: "badge-green",
+    Internship: "badge-orange",
+    Freelance: "badge-teal",
+  };
   wrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>Title</th><th>Company</th><th>Location</th><th>Type</th><th>Salary</th><th>Status</th><th>${t('actions')}</th></tr>
-    ${jobs.map(j => `<tr>
+    <tr><th>Title</th><th>Company</th><th>Location</th><th>Type</th><th>Salary</th><th>Status</th><th>${t("actions")}</th></tr>
+    ${jobs
+      .map(
+        (j) => `<tr>
       <td><strong>${j.title || "—"}</strong></td>
       <td style="color:var(--muted)">${j.company || "—"}</td>
       <td style="color:var(--muted)">${j.location || "—"}</td>
@@ -1064,37 +1332,51 @@ function renderJobsTable(jobs) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
   </button>
 </div></td>
-    </tr>`).join("")}
+    </tr>`,
+      )
+      .join("")}
   </table></div>`;
 
-wrap.querySelectorAll("[data-action='view-apps']").forEach(btn => {
-  btn.addEventListener("click", () => loadApplications(btn.dataset.id, btn.dataset.title));
-});
-wrap.querySelectorAll("[data-action='edit-job']").forEach(btn => {
-  btn.addEventListener("click", () => editJob(btn.dataset));
-});
-wrap.querySelectorAll("[data-action='del-job']").forEach(btn => {
-  btn.addEventListener("click", () => showConfirm(`Delete job "${btn.dataset.name}"?`, btn.dataset.id, "offer"));
-});
+  wrap.querySelectorAll("[data-action='view-apps']").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      loadApplications(btn.dataset.id, btn.dataset.title),
+    );
+  });
+  wrap.querySelectorAll("[data-action='edit-job']").forEach((btn) => {
+    btn.addEventListener("click", () => editJob(btn.dataset));
+  });
+  wrap.querySelectorAll("[data-action='del-job']").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      showConfirm(`Delete job "${btn.dataset.name}"?`, btn.dataset.id, "offer"),
+    );
+  });
 }
 
 function filterJobs() {
   const s = ($("job-search")?.value || "").toLowerCase();
   const st = $("job-status-filter")?.value || "";
   const ty = $("job-type-filter")?.value || "";
-  renderJobsTable(_jobsCache.filter(j =>
-    (!s || (j.title || "").toLowerCase().includes(s) || (j.company || "").toLowerCase().includes(s)) &&
-    (!st || j.status === st) && (!ty || j.type === ty)
-  ));
+  renderJobsTable(
+    _jobsCache.filter(
+      (j) =>
+        (!s ||
+          (j.title || "").toLowerCase().includes(s) ||
+          (j.company || "").toLowerCase().includes(s)) &&
+        (!st || j.status === st) &&
+        (!ty || j.type === ty),
+    ),
+  );
 }
 
 function openAddJob() {
   editingJobId = null;
-  ["j-title", "j-company", "j-location", "j-salary", "j-desc"].forEach(id => $(id) && ($(id).value = ""));
+  ["j-title", "j-company", "j-location", "j-salary", "j-desc"].forEach(
+    (id) => $(id) && ($(id).value = ""),
+  );
   if ($("j-type")) $("j-type").value = "Full-time";
   if ($("j-status")) $("j-status").value = "Active";
-  $("job-modal-title").textContent = t('postJobOffer');
-  $("job-save-btn").textContent = t('postJob');
+  $("job-modal-title").textContent = t("postJobOffer");
+  $("job-save-btn").textContent = t("postJob");
   openModal("job-modal");
 }
 
@@ -1107,48 +1389,65 @@ function editJob(d) {
   $("j-salary").value = d.salary || "";
   $("j-status").value = d.status || "Active";
   $("j-desc").value = d.desc || "";
-  $("job-modal-title").textContent = t('editJobOffer');
-  $("job-save-btn").textContent = t('saveChanges');
+  $("job-modal-title").textContent = t("editJobOffer");
+  $("job-save-btn").textContent = t("saveChanges");
   openModal("job-modal");
 }
 
 $("job-save-btn").addEventListener("click", async () => {
   const title = ($("j-title").value || "").trim();
   const company = ($("j-company").value || "").trim();
-  if (!title || !company) { showToast(t('fillAllRequiredFields'), "error"); return; }
+  if (!title || !company) {
+    showToast(t("fillAllRequiredFields"), "error");
+    return;
+  }
 
   // ✅ خريطة لتوحيد القيم بين لوحة التحكم وفلاتر
   const statusValue = $("j-status").value; // 'Approved' أو 'Pending' أو 'Rejected'
   const statusMap = {
-    'Approved': { status: 'approved', isActive: true },
-    'Pending': { status: 'pending', isActive: false },
-    'Rejected': { status: 'rejected', isActive: false }
+    Approved: { status: "approved", isActive: true },
+    Pending: { status: "pending", isActive: false },
+    Rejected: { status: "rejected", isActive: false },
   };
-  const statusData = statusMap[statusValue] || { status: 'pending', isActive: false };
+  const statusData = statusMap[statusValue] || {
+    status: "pending",
+    isActive: false,
+  };
 
   const data = {
-    title, company,
+    title,
+    company,
     location: ($("j-location").value || "").trim(),
     type: $("j-type").value,
     jobType: $("j-type").value,
     salary: ($("j-salary").value || "").trim(),
-    status: statusData.status,      // ✅ 'approved' أو 'rejected' أو 'pending'
-    isActive: statusData.isActive,  // ✅ true أو false
+    status: statusData.status, // ✅ 'approved' أو 'rejected' أو 'pending'
+    isActive: statusData.isActive, // ✅ true أو false
     description: ($("j-desc").value || "").trim(),
   };
 
-  const btn = $("job-save-btn"); btn.disabled = true; btn.textContent = t('saving');
+  const btn = $("job-save-btn");
+  btn.disabled = true;
+  btn.textContent = t("saving");
   try {
     if (editingJobId) {
       await updateDoc(doc(db, "offers", editingJobId), data);
-      showToast(t('jobUpdated'));
+      showToast(t("jobUpdated"));
     } else {
-      await addDoc(collection(db, "offers"), { ...data, createdAt: serverTimestamp() });
-      showToast(t('jobPosted'));
+      await addDoc(collection(db, "offers"), {
+        ...data,
+        createdAt: serverTimestamp(),
+      });
+      showToast(t("jobPosted"));
     }
-    closeModal("job-modal"); loadJobs();
-  } catch (err) { showToast("Error: " + err.message, "error"); }
-  finally { btn.disabled = false; btn.textContent = editingJobId ? t('saveChanges') : t('postJob'); }
+    closeModal("job-modal");
+    loadJobs();
+  } catch (err) {
+    showToast("Error: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = editingJobId ? t("saveChanges") : t("postJob");
+  }
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -1158,8 +1457,14 @@ $("job-save-btn").addEventListener("click", async () => {
 async function loadApplications(filterOfferId = null, filterOfferTitle = null) {
   // Update nav
   currentPage = "applications";
-  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.id === "applications"));
-  $("header-title").textContent = filterOfferTitle ? `Applications — ${filterOfferTitle}` : "Job Applications";
+  document
+    .querySelectorAll(".nav-item")
+    .forEach((b) =>
+      b.classList.toggle("active", b.dataset.id === "applications"),
+    );
+  $("header-title").textContent = filterOfferTitle
+    ? `Applications — ${filterOfferTitle}`
+    : "Job Applications";
 
   $("main-content").innerHTML = `
     <div class="page-header">
@@ -1172,7 +1477,7 @@ async function loadApplications(filterOfferId = null, filterOfferTitle = null) {
 
     <!-- Stats Row -->
     <div class="stat-grid stat-grid-4" id="app-stats">
-      ${[1,2,3,4].map(() => `<div class="stat-card"><div class="skeleton" style="height:80px;border-radius:8px;"></div></div>`).join("")}
+      ${[1, 2, 3, 4].map(() => `<div class="stat-card"><div class="skeleton" style="height:80px;border-radius:8px;"></div></div>`).join("")}
     </div>
 
     <div class="card" style="margin-top:20px;">
@@ -1185,7 +1490,7 @@ async function loadApplications(filterOfferId = null, filterOfferTitle = null) {
           <option value="refused">❌ Refused</option>
         </select>
       </div>
-      <div id="apps-table-wrap"><div class="empty-state"><p>${t('loading')}</p></div></div>
+      <div id="apps-table-wrap"><div class="empty-state"><p>${t("loading")}</p></div></div>
     </div>`;
 
   $("app-search").addEventListener("input", filterApplications);
@@ -1194,7 +1499,10 @@ async function loadApplications(filterOfferId = null, filterOfferTitle = null) {
   try {
     let q;
     if (filterOfferId) {
-      q = query(collection(db, "applications"), where("offerId", "==", filterOfferId));
+      q = query(
+        collection(db, "applications"),
+        where("offerId", "==", filterOfferId),
+      );
     } else {
       q = query(collection(db, "applications"), orderBy("appliedAt", "desc"));
     }
@@ -1203,26 +1511,36 @@ async function loadApplications(filterOfferId = null, filterOfferTitle = null) {
     _applicationsCache = [];
 
     // Enrich with applicant names
-    const enriched = await Promise.all(snap.docs.map(async d => {
-      const data = d.data();
-      let applicantName = "Unknown";
-      let applicantEmail = "";
-      try {
-        const userDoc = await getDoc(doc(db, "users", data.applicantId));
-        if (userDoc.exists()) {
-          const ud = userDoc.data();
-          applicantName = ud.name || ud.displayName || ud.email || "Unknown";
-          applicantEmail = ud.email || "";
-        }
-      } catch (_) { }
-      return { id: d.id, ...data, status: normalizeApplicationStatus(data.status), applicantName, applicantEmail };
-    }));
+    const enriched = await Promise.all(
+      snap.docs.map(async (d) => {
+        const data = d.data();
+        let applicantName = "Unknown";
+        let applicantEmail = "";
+        try {
+          const userDoc = await getDoc(doc(db, "users", data.applicantId));
+          if (userDoc.exists()) {
+            const ud = userDoc.data();
+            applicantName = ud.name || ud.displayName || ud.email || "Unknown";
+            applicantEmail = ud.email || "";
+          }
+        } catch (_) {}
+        return {
+          id: d.id,
+          ...data,
+          status: normalizeApplicationStatus(data.status),
+          applicantName,
+          applicantEmail,
+        };
+      }),
+    );
 
     _applicationsCache = enriched;
 
     // Stats
     const counts = { pending: 0, approved: 0, refused: 0 };
-    enriched.forEach(a => { if (counts[a.status] !== undefined) counts[a.status]++; });
+    enriched.forEach((a) => {
+      if (counts[a.status] !== undefined) counts[a.status]++;
+    });
 
     $("app-stats").innerHTML = `
       <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,#f97316,#fb923c)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg></div></div><div class="stat-label">Pending</div><div class="stat-value">${counts.pending}</div></div>
@@ -1232,7 +1550,8 @@ async function loadApplications(filterOfferId = null, filterOfferTitle = null) {
 
     renderApplicationsTable(_applicationsCache);
   } catch (err) {
-    $("apps-table-wrap").innerHTML = `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
+    $("apps-table-wrap").innerHTML =
+      `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
     console.error(err);
   }
 }
@@ -1247,12 +1566,12 @@ function renderApplicationsTable(apps) {
   const statusBadge = {
     pending: "badge-orange",
     approved: "badge-green",
-    refused: "badge-gray"
+    refused: "badge-gray",
   };
   const statusLabel = {
     pending: "⏳ Pending",
     approved: "✅ Approved",
-    refused: "❌ Refused"
+    refused: "❌ Refused",
   };
 
   wrap.innerHTML = `<div class="table-wrap"><table>
@@ -1264,7 +1583,9 @@ function renderApplicationsTable(apps) {
       <th>Status</th>
       <th>Actions</th>
     </tr>
-    ${apps.map(a => `<tr>
+    ${apps
+      .map(
+        (a) => `<tr>
       <td>
         <div style="display:flex;align-items:center;gap:10px;">
           <div class="avatar" style="width:32px;height:32px;font-size:12px;">${(a.applicantName || "?").charAt(0).toUpperCase()}</div>
@@ -1277,34 +1598,64 @@ function renderApplicationsTable(apps) {
       <td><strong style="font-size:13px;">${a.offerTitle || "—"}</strong></td>
       <td style="color:var(--muted);font-size:13px;">${a.company || "—"}</td>
       <td style="color:var(--muted);font-size:12px;">${fmtDate(a.appliedAt)}</td>
-      <td><span class="badge ${statusBadge[a.status] || 'badge-gray'}">${statusLabel[a.status] || a.status}</span></td>
+      <td><span class="badge ${statusBadge[a.status] || "badge-gray"}">${statusLabel[a.status] || a.status}</span></td>
       <td>
         <div class="action-btns" style="flex-wrap:wrap;gap:4px;">
-          ${a.status !== 'approved' ? `
-            <button class="tbl-btn" style="color:var(--success);" title="Approve Application" data-action="app-approve" data-id="${a.id}" data-uid="${a.applicantId}" data-offer="${(a.offerTitle||'').replace(/"/g,'')}" data-company="${(a.company||'').replace(/"/g,'')}">
+          ${
+            a.status !== "approved"
+              ? `
+            <button class="tbl-btn" style="color:var(--success);" title="Approve Application" data-action="app-approve" data-id="${a.id}" data-uid="${a.applicantId}" data-offer="${(a.offerTitle || "").replace(/"/g, "")}" data-company="${(a.company || "").replace(/"/g, "")}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            </button>` : ''}
-          ${a.status !== 'refused' ? `
-            <button class="tbl-btn danger" title="Refuse Application" data-action="app-refuse" data-id="${a.id}" data-uid="${a.applicantId}" data-offer="${(a.offerTitle||'').replace(/"/g,'')}" data-company="${(a.company||'').replace(/"/g,'')}">
+            </button>`
+              : ""
+          }
+          ${
+            a.status !== "refused"
+              ? `
+            <button class="tbl-btn danger" title="Refuse Application" data-action="app-refuse" data-id="${a.id}" data-uid="${a.applicantId}" data-offer="${(a.offerTitle || "").replace(/"/g, "")}" data-company="${(a.company || "").replace(/"/g, "")}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>` : ''}
+            </button>`
+              : ""
+          }
         </div>
       </td>
-    </tr>`).join("")}
+    </tr>`,
+      )
+      .join("")}
   </table></div>`;
 
   // Action listeners
-  wrap.querySelectorAll("[data-action='app-approve']").forEach(btn => {
+  wrap.querySelectorAll("[data-action='app-approve']").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (confirm(`Approve this application for "${btn.dataset.offer}"? The candidate will be notified immediately.`)) {
-        updateApplicationStatus(btn.dataset.id, btn.dataset.uid, 'approved', btn.dataset.offer, btn.dataset.company);
+      if (
+        confirm(
+          `Approve this application for "${btn.dataset.offer}"? The candidate will be notified immediately.`,
+        )
+      ) {
+        updateApplicationStatus(
+          btn.dataset.id,
+          btn.dataset.uid,
+          "approved",
+          btn.dataset.offer,
+          btn.dataset.company,
+        );
       }
     });
   });
-  wrap.querySelectorAll("[data-action='app-refuse']").forEach(btn => {
+  wrap.querySelectorAll("[data-action='app-refuse']").forEach((btn) => {
     btn.addEventListener("click", () => {
-      if (confirm(`Refuse this application for "${btn.dataset.offer}"? The candidate will be notified.`)) {
-        updateApplicationStatus(btn.dataset.id, btn.dataset.uid, 'refused', btn.dataset.offer, btn.dataset.company);
+      if (
+        confirm(
+          `Refuse this application for "${btn.dataset.offer}"? The candidate will be notified.`,
+        )
+      ) {
+        updateApplicationStatus(
+          btn.dataset.id,
+          btn.dataset.uid,
+          "refused",
+          btn.dataset.offer,
+          btn.dataset.company,
+        );
       }
     });
   });
@@ -1314,7 +1665,13 @@ function renderApplicationsTable(apps) {
  * Core function: updates an application's status in Firestore
  * AND sends a push notification to the applicant.
  */
-async function updateApplicationStatus(appId, applicantUid, newStatus, offerTitle, company) {
+async function updateApplicationStatus(
+  appId,
+  applicantUid,
+  newStatus,
+  offerTitle,
+  company,
+) {
   try {
     // 1. Update the application document
     await updateDoc(doc(db, "applications", appId), {
@@ -1326,22 +1683,22 @@ async function updateApplicationStatus(appId, applicantUid, newStatus, offerTitl
     const notifMessages = {
       reviewing: {
         title: "En cours d'examen 🔍",
-        body: `${company || 'L\'entreprise'} examine votre candidature pour "${offerTitle}"`,
+        body: `${company || "L'entreprise"} examine votre candidature pour "${offerTitle}"`,
         type: "applicationReviewing",
       },
       interview: {
         title: "Invitation à un entretien 📅",
-        body: `${company || 'L\'entreprise'} vous invite pour un entretien — "${offerTitle}"`,
+        body: `${company || "L'entreprise"} vous invite pour un entretien — "${offerTitle}"`,
         type: "applicationInterview",
       },
       approved: {
         title: "Candidature acceptée 🎉",
-        body: `Félicitations! ${company || 'L\'entreprise'} a accepté votre candidature pour "${offerTitle}"`,
+        body: `Félicitations! ${company || "L'entreprise"} a accepté votre candidature pour "${offerTitle}"`,
         type: "applicationAccepted",
       },
       refused: {
         title: "Candidature refusée",
-        body: `${company || 'L\'entreprise'} n'a pas retenu votre candidature pour "${offerTitle}"`,
+        body: `${company || "L'entreprise"} n'a pas retenu votre candidature pour "${offerTitle}"`,
         type: "applicationRejected",
       },
     };
@@ -1357,19 +1714,25 @@ async function updateApplicationStatus(appId, applicantUid, newStatus, offerTitl
       });
     }
 
-    showToast(`Application marked as "${newStatus}" — candidate notified ✅`, "success");
+    showToast(
+      `Application marked as "${newStatus}" — candidate notified ✅`,
+      "success",
+    );
 
     // 3. Reload table
     const currentFilter = $("app-status-filter")?.value || "";
     const currentSearch = $("app-search")?.value?.toLowerCase() || "";
-    const idx = _applicationsCache.findIndex(a => a.id === appId);
+    const idx = _applicationsCache.findIndex((a) => a.id === appId);
     if (idx !== -1) _applicationsCache[idx].status = newStatus;
-    renderApplicationsTable(_applicationsCache.filter(a =>
-      (!currentFilter || a.status === currentFilter) &&
-      (!currentSearch || (a.applicantName || "").toLowerCase().includes(currentSearch) ||
-        (a.offerTitle || "").toLowerCase().includes(currentSearch))
-    ));
-
+    renderApplicationsTable(
+      _applicationsCache.filter(
+        (a) =>
+          (!currentFilter || a.status === currentFilter) &&
+          (!currentSearch ||
+            (a.applicantName || "").toLowerCase().includes(currentSearch) ||
+            (a.offerTitle || "").toLowerCase().includes(currentSearch)),
+      ),
+    );
   } catch (err) {
     showToast("Error: " + err.message, "error");
     console.error("updateApplicationStatus error:", err);
@@ -1379,12 +1742,16 @@ async function updateApplicationStatus(appId, applicantUid, newStatus, offerTitl
 function filterApplications() {
   const s = ($("app-search")?.value || "").toLowerCase();
   const st = $("app-status-filter")?.value || "";
-  renderApplicationsTable(_applicationsCache.filter(a =>
-    (!s || (a.applicantName || "").toLowerCase().includes(s) ||
-      (a.offerTitle || "").toLowerCase().includes(s) ||
-      (a.company || "").toLowerCase().includes(s)) &&
-    (!st || a.status === st)
-  ));
+  renderApplicationsTable(
+    _applicationsCache.filter(
+      (a) =>
+        (!s ||
+          (a.applicantName || "").toLowerCase().includes(s) ||
+          (a.offerTitle || "").toLowerCase().includes(s) ||
+          (a.company || "").toLowerCase().includes(s)) &&
+        (!st || a.status === st),
+    ),
+  );
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1393,15 +1760,15 @@ function filterApplications() {
 async function loadCertificates() {
   $("main-content").innerHTML = `
     <div class="page-header">
-      <div class="page-header-left"><h1>${t('certificates')}</h1><p>${t('issueAndManageCertificates')}</p></div>
+      <div class="page-header-left"><h1>${t("certificates")}</h1><p>${t("issueAndManageCertificates")}</p></div>
     </div>
     <div class="card">
       <div class="toolbar">
-        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="cert-search" placeholder="${t('searchCertificates')}" /></div>
+        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="cert-search" placeholder="${t("searchCertificates")}" /></div>
         <select class="filter-select" id="cert-grade-filter"><option value="">All Grades</option><option>Distinction</option><option>Merit</option><option>Pass</option></select>
         <button class="btn btn-purple" id="add-cert-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>Issue Certificate</button>
       </div>
-      <div id="certs-table-wrap"><div class="empty-state"><p>${t('loading')}</p></div></div>
+      <div id="certs-table-wrap"><div class="empty-state"><p>${t("loading")}</p></div></div>
     </div>`;
 
   $("add-cert-btn").addEventListener("click", openAddCert);
@@ -1411,23 +1778,30 @@ async function loadCertificates() {
   try {
     const snap = await getDocs(collection(db, "certificates"));
     _certsCache = [];
-    snap.forEach(d => _certsCache.push({ id: d.id, ...d.data() }));
+    snap.forEach((d) => _certsCache.push({ id: d.id, ...d.data() }));
     renderCertsTable(_certsCache);
   } catch (err) {
-    $("certs-table-wrap").innerHTML = `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
+    $("certs-table-wrap").innerHTML =
+      `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
   }
 }
 
 function renderCertsTable(certs) {
   const wrap = $("certs-table-wrap");
   if (!certs?.length) {
-    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg><h4>${t('noCertificatesYet')}</h4></div>`;
+    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg><h4>${t("noCertificatesYet")}</h4></div>`;
     return;
   }
-  const gradeBadge = { Distinction: "badge-purple", Merit: "badge-blue", Pass: "badge-green" };
+  const gradeBadge = {
+    Distinction: "badge-purple",
+    Merit: "badge-blue",
+    Pass: "badge-green",
+  };
   wrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>Learner</th><th>Course</th><th>Issue Date</th><th>Grade</th><th>Cert ID</th><th>${t('actions')}</th></tr>
-    ${certs.map(c => `<tr>
+    <tr><th>Learner</th><th>Course</th><th>Issue Date</th><th>Grade</th><th>Cert ID</th><th>${t("actions")}</th></tr>
+    ${certs
+      .map(
+        (c) => `<tr>
       <td><strong>${c.learner || c.learnerName || "—"}</strong></td>
       <td style="color:var(--muted)">${c.course || c.courseName || "—"}</td>
       <td style="color:var(--muted);font-size:13px">${c.date || fmtDate(c.createdAt)}</td>
@@ -1438,27 +1812,41 @@ function renderCertsTable(certs) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>
       </div></td>
-    </tr>`).join("")}
+    </tr>`,
+      )
+      .join("")}
   </table></div>`;
 
-  wrap.querySelectorAll("[data-action='del-cert']").forEach(btn => {
-    btn.addEventListener("click", () => showConfirm(`Delete certificate for "${btn.dataset.name}"?`, btn.dataset.id, "cert"));
+  wrap.querySelectorAll("[data-action='del-cert']").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      showConfirm(
+        `Delete certificate for "${btn.dataset.name}"?`,
+        btn.dataset.id,
+        "cert",
+      ),
+    );
   });
 }
 
 function filterCerts() {
   const s = ($("cert-search")?.value || "").toLowerCase();
   const gr = $("cert-grade-filter")?.value || "";
-  renderCertsTable(_certsCache.filter(c =>
-    (!s || (c.learner || c.learnerName || "").toLowerCase().includes(s) || (c.course || c.courseName || "").toLowerCase().includes(s)) &&
-    (!gr || c.grade === gr)
-  ));
+  renderCertsTable(
+    _certsCache.filter(
+      (c) =>
+        (!s ||
+          (c.learner || c.learnerName || "").toLowerCase().includes(s) ||
+          (c.course || c.courseName || "").toLowerCase().includes(s)) &&
+        (!gr || c.grade === gr),
+    ),
+  );
 }
 
 function openAddCert() {
   editingCertId = null;
-  ["cert-learner", "cert-course"].forEach(id => $(id) && ($(id).value = ""));
-  if ($("cert-date")) $("cert-date").value = new Date().toISOString().split("T")[0];
+  ["cert-learner", "cert-course"].forEach((id) => $(id) && ($(id).value = ""));
+  if ($("cert-date"))
+    $("cert-date").value = new Date().toISOString().split("T")[0];
   if ($("cert-grade")) $("cert-grade").value = "Distinction";
   if ($("cert-id")) $("cert-id").value = genCertId();
   $("cert-modal-title").textContent = "Issue Certificate";
@@ -1469,23 +1857,34 @@ function openAddCert() {
 $("cert-save-btn").addEventListener("click", async () => {
   const learner = ($("cert-learner").value || "").trim();
   const course = ($("cert-course").value || "").trim();
-  if (!learner || !course) { showToast(t('fillAllRequiredFields'), "error"); return; }
+  if (!learner || !course) {
+    showToast(t("fillAllRequiredFields"), "error");
+    return;
+  }
   const certId = $("cert-id").value || genCertId();
   const data = {
-    learner, course,
+    learner,
+    course,
     date: $("cert-date").value,
     grade: $("cert-grade").value,
     certId,
     isVerified: true,
     createdAt: serverTimestamp(),
   };
-  const btn = $("cert-save-btn"); btn.disabled = true; btn.textContent = t('saving');
+  const btn = $("cert-save-btn");
+  btn.disabled = true;
+  btn.textContent = t("saving");
   try {
     await addDoc(collection(db, "certificates"), data);
     showToast("Certificate issued");
-    closeModal("cert-modal"); loadCertificates();
-  } catch (err) { showToast("Error: " + err.message, "error"); }
-  finally { btn.disabled = false; btn.textContent = "Issue Certificate"; }
+    closeModal("cert-modal");
+    loadCertificates();
+  } catch (err) {
+    showToast("Error: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Issue Certificate";
+  }
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -1494,7 +1893,7 @@ $("cert-save-btn").addEventListener("click", async () => {
 async function loadPayments() {
   $("main-content").innerHTML = `
     <div class="page-header">
-      <div class="page-header-left"><h1>${t('payments')}</h1><p>${t('trackTransactions')}</p></div>
+      <div class="page-header-left"><h1>${t("payments")}</h1><p>${t("trackTransactions")}</p></div>
     </div>
     <div class="stat-grid stat-grid-2" style="margin-bottom:20px;" id="pay-stats">
       <div class="stat-card"><div class="skeleton" style="height:70px;border-radius:8px;"></div></div>
@@ -1502,10 +1901,10 @@ async function loadPayments() {
     </div>
     <div class="card">
       <div class="toolbar">
-        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="pay-search" placeholder="${t('searchByUserOrCourse')}" /></div>
+        <div class="search-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="pay-search" placeholder="${t("searchByUserOrCourse")}" /></div>
         <select class="filter-select" id="pay-status-filter"><option value="">All</option><option>Completed</option><option>Pending</option><option>Refunded</option></select>
       </div>
-      <div id="pay-table-wrap"><div class="empty-state"><p>${t('loading')}</p></div></div>
+      <div id="pay-table-wrap"><div class="empty-state"><p>${t("loading")}</p></div></div>
     </div>`;
 
   $("pay-search").addEventListener("input", filterPayments);
@@ -1514,28 +1913,39 @@ async function loadPayments() {
   try {
     const snap = await getDocs(collection(db, "payments"));
     _paymentsCache = [];
-    snap.forEach(d => _paymentsCache.push({ id: d.id, ...d.data() }));
-    const total = _paymentsCache.filter(p => p.status === "Completed").reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
-    const pending = _paymentsCache.filter(p => p.status === "Pending").reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+    snap.forEach((d) => _paymentsCache.push({ id: d.id, ...d.data() }));
+    const total = _paymentsCache
+      .filter((p) => p.status === "Completed")
+      .reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+    const pending = _paymentsCache
+      .filter((p) => p.status === "Pending")
+      .reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
     $("pay-stats").innerHTML = `
       <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--success),#16a34a)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></div><div class="stat-trend up">+18%</div></div><div class="stat-label">Total Revenue</div><div class="stat-value">$${total.toFixed(2)}</div></div>
       <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--warning),#f97316)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg></div></div><div class="stat-label">Pending Payments</div><div class="stat-value">$${pending.toFixed(2)}</div></div>`;
     renderPaymentsTable(_paymentsCache);
   } catch (err) {
-    $("pay-table-wrap").innerHTML = `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
+    $("pay-table-wrap").innerHTML =
+      `<div class="empty-state"><p>Error: ${err.message}</p></div>`;
   }
 }
 
 function renderPaymentsTable(payments) {
   const wrap = $("pay-table-wrap");
   if (!payments?.length) {
-    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg><h4>${t('noTransactionsYet')}</h4></div>`;
+    wrap.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg><h4>${t("noTransactionsYet")}</h4></div>`;
     return;
   }
-  const statusBadge = { Completed: "badge-green", Pending: "badge-orange", Refunded: "badge-gray" };
+  const statusBadge = {
+    Completed: "badge-green",
+    Pending: "badge-orange",
+    Refunded: "badge-gray",
+  };
   wrap.innerHTML = `<div class="table-wrap"><table>
-    <tr><th>${t('transactionId')}</th><th>${t('user')}</th><th>${t('course')}</th><th>${t('amount')}</th><th>${t('method')}</th><th>${t('status')}</th><th>${t('date')}</th><th>${t('actions')}</th></tr>
-    ${payments.map(p => `<tr>
+    <tr><th>${t("transactionId")}</th><th>${t("user")}</th><th>${t("course")}</th><th>${t("amount")}</th><th>${t("method")}</th><th>${t("status")}</th><th>${t("date")}</th><th>${t("actions")}</th></tr>
+    ${payments
+      .map(
+        (p) => `<tr>
       <td><code style="font-size:11px;background:var(--bg);padding:2px 7px;border-radius:5px;">${p.txId || p.id.slice(0, 8).toUpperCase()}</code></td>
       <td>${p.user || "—"}</td>
       <td style="color:var(--muted)">${p.course || "—"}</td>
@@ -1548,20 +1958,33 @@ function renderPaymentsTable(payments) {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>
       </div></td>
-    </tr>`).join("")}
+    </tr>`,
+      )
+      .join("")}
   </table></div>`;
-  wrap.querySelectorAll("[data-action='del-pay']").forEach(btn => {
-    btn.addEventListener("click", () => showConfirm(`Delete transaction "${btn.dataset.name}"?`, btn.dataset.id, "payment"));
+  wrap.querySelectorAll("[data-action='del-pay']").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      showConfirm(
+        `Delete transaction "${btn.dataset.name}"?`,
+        btn.dataset.id,
+        "payment",
+      ),
+    );
   });
 }
 
 function filterPayments() {
   const s = ($("pay-search")?.value || "").toLowerCase();
   const st = $("pay-status-filter")?.value || "";
-  renderPaymentsTable(_paymentsCache.filter(p =>
-    (!s || (p.user || "").toLowerCase().includes(s) || (p.course || "").toLowerCase().includes(s)) &&
-    (!st || p.status === st)
-  ));
+  renderPaymentsTable(
+    _paymentsCache.filter(
+      (p) =>
+        (!s ||
+          (p.user || "").toLowerCase().includes(s) ||
+          (p.course || "").toLowerCase().includes(s)) &&
+        (!st || p.status === st),
+    ),
+  );
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1570,7 +1993,7 @@ function filterPayments() {
 async function renderStatistics() {
   $("main-content").innerHTML = `
     <div class="page-header">
-      <div class="page-header-left"><h1>${t('statistics')}</h1><p>${t('platformAnalytics')}</p></div>
+      <div class="page-header-left"><h1>${t("statistics")}</h1><p>${t("platformAnalytics")}</p></div>
     </div>
     <div id="stats-loading">
       <div class="stat-grid stat-grid-4" style="margin-bottom:20px;">
@@ -1582,12 +2005,18 @@ async function renderStatistics() {
   try {
     const [usersSnap, coursesSnap] = await Promise.all([
       getDocs(collection(db, "users")),
-      getDocs(collection(db, "courses"))
+      getDocs(collection(db, "courses")),
     ]);
     let certsSnap, offersSnap, appsSnap;
-    try { certsSnap = await getDocs(collection(db, "certificates")); } catch (_) { }
-    try { offersSnap = await getDocs(collection(db, "offers")); } catch (_) { }
-    try { appsSnap = await getDocs(collection(db, "applications")); } catch (_) { }
+    try {
+      certsSnap = await getDocs(collection(db, "certificates"));
+    } catch (_) {}
+    try {
+      offersSnap = await getDocs(collection(db, "offers"));
+    } catch (_) {}
+    try {
+      appsSnap = await getDocs(collection(db, "applications"));
+    } catch (_) {}
 
     const totalUsers = usersSnap.size;
     const totalCourses = coursesSnap.size;
@@ -1596,12 +2025,26 @@ async function renderStatistics() {
     const totalApps = appsSnap?.size || 0;
 
     const roleCounts = {};
-    usersSnap.docs.forEach(d => { const r = d.data().role || "Unknown"; roleCounts[r] = (roleCounts[r] || 0) + 1; });
-    const roleColors = { Admin: "var(--primary)", Instructor: "var(--accent)", Learner: "var(--success)", Recruiter: "var(--warning)", Unknown: "var(--muted)" };
-    const roleBadgeMap = { Admin: "badge-purple", Instructor: "badge-blue", Learner: "badge-green", Recruiter: "badge-orange" };
+    usersSnap.docs.forEach((d) => {
+      const r = d.data().role || "Unknown";
+      roleCounts[r] = (roleCounts[r] || 0) + 1;
+    });
+    const roleColors = {
+      Admin: "var(--primary)",
+      Instructor: "var(--accent)",
+      Learner: "var(--success)",
+      Recruiter: "var(--warning)",
+      Unknown: "var(--muted)",
+    };
+    const roleBadgeMap = {
+      Admin: "badge-purple",
+      Instructor: "badge-blue",
+      Learner: "badge-green",
+      Recruiter: "badge-orange",
+    };
 
     const appStatus = { pending: 0, approved: 0, refused: 0 };
-    appsSnap?.docs.forEach(d => {
+    appsSnap?.docs.forEach((d) => {
       const s = normalizeApplicationStatus(d.data().status);
       if (appStatus[s] !== undefined) appStatus[s]++;
     });
@@ -1610,7 +2053,7 @@ async function renderStatistics() {
     $("stats-content").style.display = "block";
     $("stats-content").innerHTML = `
       <div class="stat-grid stat-grid-4" style="margin-bottom:20px;">
-        <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--primary),#6b63ff)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div><div class="stat-label">${t('totalUsers')}</div><div class="stat-value">${totalUsers}</div></div>
+        <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--primary),#6b63ff)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div><div class="stat-label">${t("totalUsers")}</div><div class="stat-value">${totalUsers}</div></div>
         <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--accent),#0ea5e9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div></div><div class="stat-label">Courses</div><div class="stat-value">${totalCourses}</div></div>
         <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--warning),#f97316)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div></div><div class="stat-label">Job Offers</div><div class="stat-value">${totalOffers}</div></div>
         <div class="stat-card"><div class="stat-card-top"><div class="stat-icon" style="background:linear-gradient(135deg,var(--success),#16a34a)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div></div><div class="stat-label">Total Applications</div><div class="stat-value">${totalApps}</div></div>
@@ -1618,35 +2061,52 @@ async function renderStatistics() {
 
       <div class="grid-2" style="margin-bottom:20px;">
         <div class="card">
-          <div class="card-header"><h3>${t('userRoles')}</h3><span class="meta">${totalUsers} total</span></div>
-          ${totalUsers ? Object.entries(roleCounts).map(([role, count]) => {
-            const pct = Math.round((count / totalUsers) * 100);
-            return `<div style="margin-bottom:16px;">
+          <div class="card-header"><h3>${t("userRoles")}</h3><span class="meta">${totalUsers} total</span></div>
+          ${
+            totalUsers
+              ? Object.entries(roleCounts)
+                  .map(([role, count]) => {
+                    const pct = Math.round((count / totalUsers) * 100);
+                    return `<div style="margin-bottom:16px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
                 <span class="badge ${roleBadgeMap[role] || "badge-gray"}">${role}</span>
                 <span style="font-size:13px;font-weight:700;">${count} <span style="color:var(--muted);font-weight:400;">(${pct}%)</span></span>
               </div>
               <div class="progress-bar" style="height:10px;"><div class="progress-fill" style="width:${pct}%;background:${roleColors[role] || "var(--muted);"};"></div></div>
             </div>`;
-          }).join("") : `<div class="empty-state"><p>No users yet</p></div>`}
+                  })
+                  .join("")
+              : `<div class="empty-state"><p>No users yet</p></div>`
+          }
         </div>
         <div class="card">
           <div class="card-header"><h3>Application Funnel</h3><span class="meta">${totalApps} total</span></div>
-          ${totalApps ? Object.entries(appStatus).map(([status, count]) => {
-            const pct = Math.round((count / totalApps) * 100);
-            const colors = { pending: "#f97316", approved: "#22c55e", refused: "#ef4444" };
-            return `<div style="margin-bottom:12px;">
+          ${
+            totalApps
+              ? Object.entries(appStatus)
+                  .map(([status, count]) => {
+                    const pct = Math.round((count / totalApps) * 100);
+                    const colors = {
+                      pending: "#f97316",
+                      approved: "#22c55e",
+                      refused: "#ef4444",
+                    };
+                    return `<div style="margin-bottom:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
                 <span style="font-size:13px;text-transform:capitalize;">${status}</span>
                 <span style="font-size:13px;font-weight:700;">${count}</span>
               </div>
               <div class="progress-bar" style="height:8px;"><div class="progress-fill" style="width:${pct}%;background:${colors[status]};"></div></div>
             </div>`;
-          }).join("") : `<div class="empty-state"><p>No applications yet</p></div>`}
+                  })
+                  .join("")
+              : `<div class="empty-state"><p>No applications yet</p></div>`
+          }
         </div>
       </div>`;
   } catch (err) {
-    $("stats-content").innerHTML = `<div class="empty-state"><p>Error loading statistics: ${err.message}</p></div>`;
+    $("stats-content").innerHTML =
+      `<div class="empty-state"><p>Error loading statistics: ${err.message}</p></div>`;
     $("stats-loading").style.display = "none";
     $("stats-content").style.display = "block";
   }
@@ -1656,28 +2116,28 @@ async function renderStatistics() {
 // ── SETTINGS ───────────────────────────────────────────────────
 // ═══════════════════════════════════════════════════════════════
 function renderSettings() {
-  const currentLang = localStorage.getItem('language') || 'en';
-  const darkMode = localStorage.getItem('darkMode') === 'true';
+  const currentLang = localStorage.getItem("language") || "en";
+  const darkMode = localStorage.getItem("darkMode") === "true";
 
   $("main-content").innerHTML = `
     <div class="page-header">
-      <div class="page-header-left"><h1>${t('settings')}</h1><p>${t('configurePreferences')}</p></div>
+      <div class="page-header-left"><h1>${t("settings")}</h1><p>${t("configurePreferences")}</p></div>
     </div>
 
     <div class="card settings-section" style="border-left:4px solid var(--primary);">
       <div class="card-header" style="display:flex;align-items:center;gap:10px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <h3>${t('settingsAccount')}</h3>
+        <h3>${t("settingsAccount")}</h3>
       </div>
       <div class="settings-grid">
         <div class="settings-field">
-          <label>${t('emailAddress')}</label>
+          <label>${t("emailAddress")}</label>
           <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);">
             <span style="color:var(--text);font-weight:500;">${currentUser?.email || "—"}</span>
           </div>
         </div>
         <div class="settings-field">
-          <label>${t('role')}</label>
+          <label>${t("role")}</label>
           <div style="padding:12px;background:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);">
             <span style="color:var(--text);font-weight:500;background:var(--primary-light);padding:4px 10px;border-radius:6px;">Administrator</span>
           </div>
@@ -1688,36 +2148,36 @@ function renderSettings() {
     <div class="card settings-section" style="border-left:4px solid var(--warning);">
       <div class="card-header" style="display:flex;align-items:center;gap:10px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <h3>${t('changePassword')}</h3>
+        <h3>${t("changePassword")}</h3>
       </div>
       <div class="settings-grid">
-        <div class="settings-field"><label>${t('currentPassword')}</label><input type="password" id="current-password" placeholder="••••••••"/></div>
-        <div class="settings-field"><label>${t('newPassword')}</label><input type="password" id="new-password" placeholder="••••••••"/></div>
-        <div class="settings-field"><label>${t('confirmPassword')}</label><input type="password" id="confirm-password" placeholder="••••••••"/></div>
+        <div class="settings-field"><label>${t("currentPassword")}</label><input type="password" id="current-password" placeholder="••••••••"/></div>
+        <div class="settings-field"><label>${t("newPassword")}</label><input type="password" id="new-password" placeholder="••••••••"/></div>
+        <div class="settings-field"><label>${t("confirmPassword")}</label><input type="password" id="confirm-password" placeholder="••••••••"/></div>
       </div>
-      <button class="btn btn-primary" id="change-password-btn" style="margin-top:20px;">${t('changePasswordBtn')}</button>
+      <button class="btn btn-primary" id="change-password-btn" style="margin-top:20px;">${t("changePasswordBtn")}</button>
     </div>
 
     <div class="card settings-section" style="border-left:4px solid var(--accent);">
       <div class="card-header" style="display:flex;align-items:center;gap:10px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
-        <h3>${t('preferences')}</h3>
+        <h3>${t("preferences")}</h3>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
         <div class="settings-field">
-          <label>${t('language')}</label>
+          <label>${t("language")}</label>
           <select id="language-select" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--white);color:var(--text);">
-            <option value="en" ${currentLang==='en'?'selected':''}>${t('english')}</option>
-            <option value="fr" ${currentLang==='fr'?'selected':''}>${t('francais')}</option>
-            <option value="ar" ${currentLang==='ar'?'selected':''}>${t('arabic')}</option>
+            <option value="en" ${currentLang === "en" ? "selected" : ""}>${t("english")}</option>
+            <option value="fr" ${currentLang === "fr" ? "selected" : ""}>${t("francais")}</option>
+            <option value="ar" ${currentLang === "ar" ? "selected" : ""}>${t("arabic")}</option>
           </select>
         </div>
         <div class="settings-field">
-          <label>${t('theme')}</label>
+          <label>${t("theme")}</label>
           <div class="toggle" id="dark-mode-toggle-container" style="justify-content:flex-start;">
-            <input type="checkbox" id="dark-mode-toggle" ${darkMode?'checked':''}>
+            <input type="checkbox" id="dark-mode-toggle" ${darkMode ? "checked" : ""}>
             <div class="track"><div class="thumb"></div></div>
-            <span class="toggle-label" style="margin-left:10px;">${darkMode?t('dark'):t('light')}</span>
+            <span class="toggle-label" style="margin-left:10px;">${darkMode ? t("dark") : t("light")}</span>
           </div>
         </div>
       </div>
@@ -1726,67 +2186,99 @@ function renderSettings() {
     <div class="card settings-section" style="border-left:4px solid var(--primary);">
       <div class="card-header" style="display:flex;align-items:center;gap:10px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-        <h3>${t('notificationSettings')}</h3>
+        <h3>${t("notificationSettings")}</h3>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">${t('notificationPreferencesDesc')}</p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">${t("notificationPreferencesDesc")}</p>
       <div id="notification-prefs"></div>
     </div>
 
     <div class="card settings-section" style="border-left:4px solid var(--danger);">
       <div class="card-header" style="display:flex;align-items:center;gap:10px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        <h3>${t('signOut')}</h3>
+        <h3>${t("signOut")}</h3>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;background:rgba(239,68,68,0.05);border-radius:10px;border:1px solid var(--border);">
         <div>
-          <div style="font-size:14px;font-weight:600;">${t('signOut')}</div>
-          <div style="font-size:13px;color:var(--muted);">${t('signOutDescription')}</div>
+          <div style="font-size:14px;font-weight:600;">${t("signOut")}</div>
+          <div style="font-size:13px;color:var(--muted);">${t("signOutDescription")}</div>
         </div>
-        <button class="btn btn-danger" id="sign-out-btn" style="white-space:nowrap;margin-left:20px;">${t('signOut')}</button>
+        <button class="btn btn-danger" id="sign-out-btn" style="white-space:nowrap;margin-left:20px;">${t("signOut")}</button>
       </div>
     </div>`;
 
-  $('language-select').addEventListener('change', e => changeLanguage(e.target.value));
-  $('dark-mode-toggle-container').addEventListener('click', () => {
-    const checkbox = $('dark-mode-toggle');
+  $("language-select").addEventListener("change", (e) =>
+    changeLanguage(e.target.value),
+  );
+  $("dark-mode-toggle-container").addEventListener("click", () => {
+    const checkbox = $("dark-mode-toggle");
     if (checkbox) {
       checkbox.checked = !checkbox.checked;
       toggleDarkMode(checkbox.checked);
-      const label = $('dark-mode-toggle-container').querySelector('.toggle-label');
-      if (label) label.textContent = checkbox.checked ? t('dark') : t('light');
+      const label = $("dark-mode-toggle-container").querySelector(
+        ".toggle-label",
+      );
+      if (label) label.textContent = checkbox.checked ? t("dark") : t("light");
     }
   });
-  $('change-password-btn').addEventListener('click', changePasswordHandler);
-  $('sign-out-btn').addEventListener('click', signOutHandler);
+  $("change-password-btn").addEventListener("click", changePasswordHandler);
+  $("sign-out-btn").addEventListener("click", signOutHandler);
   initNotificationPreferences();
 }
 
 async function changePasswordHandler() {
-  const currentPassword = $('current-password')?.value?.trim();
-  const newPassword = $('new-password')?.value?.trim();
-  const confirmPassword = $('confirm-password')?.value?.trim();
-  if (!currentPassword || !newPassword || !confirmPassword) { showToast(t('fillAllRequiredFields'), 'error'); return; }
-  if (newPassword !== confirmPassword) { showToast(t('passwordsDoNotMatch'), 'error'); return; }
-  if (newPassword.length < 6) { showToast(t('passwordTooShort'), 'error'); return; }
-  const btn = $('change-password-btn');
-  const orig = btn.textContent; btn.textContent = t('saving'); btn.disabled = true;
+  const currentPassword = $("current-password")?.value?.trim();
+  const newPassword = $("new-password")?.value?.trim();
+  const confirmPassword = $("confirm-password")?.value?.trim();
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    showToast(t("fillAllRequiredFields"), "error");
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    showToast(t("passwordsDoNotMatch"), "error");
+    return;
+  }
+  if (newPassword.length < 6) {
+    showToast(t("passwordTooShort"), "error");
+    return;
+  }
+  const btn = $("change-password-btn");
+  const orig = btn.textContent;
+  btn.textContent = t("saving");
+  btn.disabled = true;
   try {
     const user = auth.currentUser;
-    if (!user?.email) { showToast(t('sessionExpired'), 'error'); return; }
-    const credential = await signInWithEmailAndPassword(auth, user.email, currentPassword);
+    if (!user?.email) {
+      showToast(t("sessionExpired"), "error");
+      return;
+    }
+    const credential = await signInWithEmailAndPassword(
+      auth,
+      user.email,
+      currentPassword,
+    );
     await updatePassword(credential.user, newPassword);
-    $('current-password').value = ''; $('new-password').value = ''; $('confirm-password').value = '';
-    showToast(t('passwordChanged'), 'success');
+    $("current-password").value = "";
+    $("new-password").value = "";
+    $("confirm-password").value = "";
+    showToast(t("passwordChanged"), "success");
   } catch (error) {
-    if (error.code === 'auth/wrong-password') showToast(t('invalidPassword'), 'error');
-    else if (error.code === 'auth/weak-password') showToast(t('passwordTooShort'), 'error');
-    else showToast(t('errorMsg') + ': ' + error.message, 'error');
-  } finally { btn.textContent = orig; btn.disabled = false; }
+    if (error.code === "auth/wrong-password")
+      showToast(t("invalidPassword"), "error");
+    else if (error.code === "auth/weak-password")
+      showToast(t("passwordTooShort"), "error");
+    else showToast(t("errorMsg") + ": " + error.message, "error");
+  } finally {
+    btn.textContent = orig;
+    btn.disabled = false;
+  }
 }
 
 async function signOutHandler() {
-  if (!confirm(t('areYouSureSignOut'))) return;
-  if (_notifsUnsubscribe) { _notifsUnsubscribe(); _notifsUnsubscribe = null; }
+  if (!confirm(t("areYouSureSignOut"))) return;
+  if (_notifsUnsubscribe) {
+    _notifsUnsubscribe();
+    _notifsUnsubscribe = null;
+  }
   await signOut(auth);
   location.reload();
 }
@@ -1797,12 +2289,12 @@ const DEFAULT_NOTIFICATION_PREFS = {
   jobApplication: true,
   payment: true,
   courseSubmission: true,
-  certificate: true
+  certificate: true,
 };
 
 function getNotificationPreferences() {
   try {
-    const saved = localStorage.getItem('notificationPreferences');
+    const saved = localStorage.getItem("notificationPreferences");
     return saved ? JSON.parse(saved) : DEFAULT_NOTIFICATION_PREFS;
   } catch (err) {
     return DEFAULT_NOTIFICATION_PREFS;
@@ -1810,32 +2302,56 @@ function getNotificationPreferences() {
 }
 
 function saveNotificationPreferences(prefs) {
-  localStorage.setItem('notificationPreferences', JSON.stringify(prefs));
-  showToast(t('notificationsSaved'), 'success');
+  localStorage.setItem("notificationPreferences", JSON.stringify(prefs));
+  showToast(t("notificationsSaved"), "success");
 }
 
 function initNotificationPreferences() {
   const prefs = getNotificationPreferences();
-  const container = $('notification-prefs');
+  const container = $("notification-prefs");
   if (!container) return;
   const notificationTypes = [
-    { key: 'newUser', title: t('notificationType_newUser'), desc: t('notificationType_userDesc') },
-    { key: 'jobApplication', title: t('notificationType_jobApplication'), desc: t('notificationType_jobDesc') },
-    { key: 'payment', title: t('notificationType_payment'), desc: t('notificationType_paymentDesc') },
-    { key: 'courseSubmission', title: t('notificationType_courseSubmission'), desc: t('notificationType_courseDesc') },
-    { key: 'certificate', title: t('notificationType_certificate'), desc: t('notificationType_certDesc') }
+    {
+      key: "newUser",
+      title: t("notificationType_newUser"),
+      desc: t("notificationType_userDesc"),
+    },
+    {
+      key: "jobApplication",
+      title: t("notificationType_jobApplication"),
+      desc: t("notificationType_jobDesc"),
+    },
+    {
+      key: "payment",
+      title: t("notificationType_payment"),
+      desc: t("notificationType_paymentDesc"),
+    },
+    {
+      key: "courseSubmission",
+      title: t("notificationType_courseSubmission"),
+      desc: t("notificationType_courseDesc"),
+    },
+    {
+      key: "certificate",
+      title: t("notificationType_certificate"),
+      desc: t("notificationType_certDesc"),
+    },
   ];
-  container.innerHTML = notificationTypes.map(type => `
+  container.innerHTML = notificationTypes
+    .map(
+      (type) => `
     <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:16px;background:var(--bg);border-radius:10px;border:1px solid var(--border);margin-bottom:12px;">
       <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;">${type.title}</div><div style="font-size:13px;color:var(--muted);">${type.desc}</div></div>
       <div class="toggle" style="margin-left:20px;justify-content:flex-end;">
-        <input type="checkbox" class="notif-toggle" data-type="${type.key}" ${prefs[type.key] ? 'checked' : ''}>
+        <input type="checkbox" class="notif-toggle" data-type="${type.key}" ${prefs[type.key] ? "checked" : ""}>
         <div class="track"><div class="thumb"></div></div>
       </div>
-    </div>`).join('');
+    </div>`,
+    )
+    .join("");
 
-  container.querySelectorAll('.notif-toggle').forEach(toggle => {
-    toggle.addEventListener('change', () => {
+  container.querySelectorAll(".notif-toggle").forEach((toggle) => {
+    toggle.addEventListener("change", () => {
       const updatedPrefs = getNotificationPreferences();
       updatedPrefs[toggle.dataset.type] = toggle.checked;
       saveNotificationPreferences(updatedPrefs);
@@ -1848,21 +2364,22 @@ let usageTrackingInterval = null;
 function trackAppUsage() {
   if (usageTrackingInterval) clearInterval(usageTrackingInterval);
   function updateUsage() {
-    const dailyUsage = JSON.parse(localStorage.getItem('dailyUsage') || '{}');
+    const dailyUsage = JSON.parse(localStorage.getItem("dailyUsage") || "{}");
     const today = new Date().toDateString();
     dailyUsage[today] = (dailyUsage[today] || 0) + 1;
     const today_obj = new Date();
     for (const date in dailyUsage) {
-      if (Math.floor((today_obj - new Date(date)) / (86400000)) > 90) delete dailyUsage[date];
+      if (Math.floor((today_obj - new Date(date)) / 86400000) > 90)
+        delete dailyUsage[date];
     }
-    localStorage.setItem('dailyUsage', JSON.stringify(dailyUsage));
+    localStorage.setItem("dailyUsage", JSON.stringify(dailyUsage));
   }
   updateUsage();
   usageTrackingInterval = setInterval(updateUsage, 60000);
 }
 
 // ── Auth persistence ──────────────────────────────────────────────
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, (user) => {
   if (user) {
     currentUser = user;
   }
@@ -1875,28 +2392,31 @@ onAuthStateChanged(auth, user => {
 async function updateOfferStatus(offerId, newStatus) {
   // ✅ خريطة: واجهة الأدمن ← قيم فلاتر
   const statusMap = {
-    'Approved': { status: 'approved', isActive: true },   // ✅ تظهر للطلاب
-    'Pending': { status: 'pending', isActive: false },    // ⏳ قيد المراجعة
-    'Rejected': { status: 'rejected', isActive: false },  // ❌ لا تظهر
+    Approved: { status: "approved", isActive: true }, // ✅ تظهر للطلاب
+    Pending: { status: "pending", isActive: false }, // ⏳ قيد المراجعة
+    Rejected: { status: "rejected", isActive: false }, // ❌ لا تظهر
   };
 
-  const statusData = statusMap[newStatus] || { status: 'pending', isActive: false };
+  const statusData = statusMap[newStatus] || {
+    status: "pending",
+    isActive: false,
+  };
 
   try {
     // ✅ 1. التحقق من أن المستخدم أدمن
     if (!auth.currentUser) throw new Error("Not authenticated");
-    
+
     const userDoc = await getDoc(doc(db, "users", auth.currentUser.uid));
     const userRole = userDoc.exists() ? userDoc.data().role : null;
-    
+
     if (userRole?.toLowerCase() !== "admin") {
       throw new Error("Permission denied: Admin only");
     }
 
     // ✅ 2. تحديث الوظيفة في Firestore
     await updateDoc(doc(db, "offers", offerId), {
-      status: statusData.status,      // 'approved' أو 'rejected'
-      isActive: statusData.isActive,  // true أو false
+      status: statusData.status, // 'approved' أو 'rejected'
+      isActive: statusData.isActive, // true أو false
       statusUpdatedAt: serverTimestamp(),
     });
 
@@ -1905,42 +2425,41 @@ async function updateOfferStatus(offerId, newStatus) {
     if (offerDoc.exists()) {
       const offerData = offerDoc.data();
       const recruiterId = offerData.recruiterId;
-      
+
       if (recruiterId) {
         const messages = {
           Approved: {
             title: "تمت الموافقة على وظيفتك ✅",
             body: `وظيفتك "${offerData.title}" نشطة الآن ويمكن للطلاب التقديم عليها`,
-            type: "offerApproved"
+            type: "offerApproved",
           },
           Rejected: {
             title: "لم تتم الموافقة على وظيفتك ❌",
             body: `وظيفتك "${offerData.title}" لم تتم الموافقة عليها. يرجى مراجعة المتطلبات`,
-            type: "offerRejected"
+            type: "offerRejected",
           },
           Pending: {
             title: "وظيفتك قيد المراجعة ⏳",
             body: `وظيفتك "${offerData.title}" لا تزال قيد المراجعة`,
-            type: "offerPending"
-          }
+            type: "offerPending",
+          },
         };
-        
+
         const msg = messages[newStatus] || messages.Pending;
         await pushNotification({
           uid: recruiterId,
           title: msg.title,
           body: msg.body,
           type: msg.type,
-          payload: { offerId, status: statusData.status }
+          payload: { offerId, status: statusData.status },
         });
       }
     }
 
     showToast(`Offer status updated to "${newStatus}" ✓`, "success");
-    
+
     // ✅ 4. إعادة تحميل القائمة
-    if (currentPage === 'jobs') loadJobs();
-    
+    if (currentPage === "jobs") loadJobs();
   } catch (err) {
     console.error("❌ updateOfferStatus error:", err);
     showToast("Error: " + (err.message || err.code), "error");
